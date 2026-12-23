@@ -23,7 +23,7 @@
 
   [코드 쪽 사실 — 바꾸지 마세요]
   - 모든 외부 주소는 https입니다(혼합 콘텐츠 없음):
-    youtube.com/iframe_api, youtube-nocookie.com 임베드,
+    youtube.com/iframe_api, youtube.com 임베드,
     i.ytimg.com 썸네일, 자막 서버 3곳(yt.chocolatemoo53.com,
     inv.nadeko.net, youtubetextconverter.com).
   - 자막은 5개 경로를 동시에 시도해 먼저 성공한 것을 씁니다(중국어 자막 zh·zh-Hans·zh-CN).
@@ -436,6 +436,7 @@ textarea::placeholder{color:var(--muted);font-weight:500;font-size:17px}
 .stage-shell.stage-big .player-bar{margin:0}
 .stage-shell.stage-big .pbtn{min-height:50px;background:rgba(26,36,71,.92);border-color:#2a3866;color:#eef2ff}
 .stage-shell.stage-big .pbtn.play{background:#2451e6;border-color:#2451e6;color:#fff}
+.stage-shell.stage-big .yt-open-app{min-height:44px;background:rgba(26,36,71,.92);border-color:#2a3866;color:#eef2ff}
 .stage-shell.stage-big .yt-options{
   margin:8px 0 0;border:0;border-radius:0;background:transparent;padding:0;
 }
@@ -507,6 +508,20 @@ textarea::placeholder{color:var(--muted);font-weight:500;font-size:17px}
 .pbtn.play{background:var(--blue);border-color:var(--blue);color:var(--blue-ink)}
 .pbtn.full{flex:1.35}
 .pbtn:disabled{opacity:.45;cursor:not-allowed}
+/* 영상 밖 보조 버튼: 지금 불러온 영상을 유튜브 앱에서 연다.
+   영상이 없을 때는 hidden으로 숨기고, 넘침이 없도록 자기 줄을 다 쓴다. */
+.yt-open-app{
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  width:100%;box-sizing:border-box;min-height:46px;margin-top:8px;padding:8px 12px;
+  border:1.5px solid var(--line);border-radius:14px;
+  background:var(--card2);color:var(--ink);
+  font-size:15px;font-weight:800;letter-spacing:.01em;text-decoration:none;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  position:relative;z-index:2;pointer-events:auto;
+}
+.yt-open-app[hidden]{display:none}
+.yt-open-app:active{transform:translateY(1px)}
 /* 전체화면에서도 영상 밖 버튼이 영상 아래에 같이 보인다.
    나가기는 영상 위에도 작게 하나 더 남긴다. */
 .fs-exit{
@@ -792,6 +807,7 @@ textarea::placeholder{color:var(--muted);font-weight:500;font-size:17px}
         <button type="button" class="pbtn" id="ytStopBtn" disabled>❚❚ 멈춤</button>
         <button type="button" class="pbtn full" id="ytFullBtn">⛶ 전체화면</button>
       </div>
+      <a class="yt-open-app" id="ytOpenAppBtn" href="#" target="_blank" rel="noopener noreferrer" hidden>유튜브 앱에서 열기 ↗</a>
       <div class="cap-size-bar" aria-label="자막 크기 조절">
         <span class="cap-size-label" id="capSizeLabel">자막 크기</span>
         <select class="cap-size-preset" id="capSizePreset" aria-labelledby="capSizeLabel">
@@ -3699,6 +3715,18 @@ function updatePlayBtn(){
   if(ytStopBtn) ytStopBtn.style.display = show;
   var fullBtn = document.getElementById("ytFullBtn");
   if(fullBtn) fullBtn.style.display = show;
+  /* '유튜브 앱에서 열기': 지금 불러온 영상 주소로 바꾸고,
+     불러온 영상이 없으면 숨긴다. */
+  var openBtn = document.getElementById("ytOpenAppBtn");
+  if(openBtn){
+    if(ytState.videoId){
+      openBtn.href = "https://www.youtube.com/watch?v=" + ytState.videoId;
+      openBtn.hidden = false;
+    } else {
+      openBtn.hidden = true;
+      openBtn.removeAttribute("href");
+    }
+  }
   var playLabel = !ytState.ready
     ? (ytState.preparing ? "준비 중…" : "▶ 재생")
     : ytState.playing ? "▶ 재생 중" : "▶ 재생";
@@ -3726,7 +3754,7 @@ function playerCommand(func, args){
       try{
         frame.contentWindow.postMessage(JSON.stringify(
           { event: "command", func: func, args: args || [] }),
-          "https://www.youtube-nocookie.com");
+          "https://www.youtube.com");
         return true;
       }catch(e){ return false; }
     }
@@ -3902,7 +3930,7 @@ function throttledProgress(fn){
 function parseYouTubeId(text){
   var t = String(text || "").trim();
   if(/^[A-Za-z0-9_-]{11}$/.test(t)) return t;
-  var m = t.match(/(?:youtube\.com\/(?:watch\?[^#]*v=|shorts\/|live\/|embed\/|v\/)|youtu\.be\/|youtube-nocookie\.com\/(?:embed\/|watch\?[^#]*v=))([A-Za-z0-9_-]{11})/);
+  var m = t.match(/(?:youtube(?:-nocookie)?\.com\/(?:watch\?[^#]*v=|shorts\/|live\/|embed\/|v\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
   return m ? m[1] : "";
 }
 function isOttLink(text){
@@ -3947,7 +3975,7 @@ function classifyAddress(text){
     return verdict("no", "✕ 안 되는 주소예요 — " + ottName + " 링크",
       "OTT는 저작권 보호 때문에 링크만으로 자막을 꺼낼 수 없어요. 대신 아래 칸에 <b>중국어 자막을 붙여넣거나 자막 파일(.srt · .vtt)</b>을 올리면 똑같이 한글 발음 자막으로 바꿔드려요.");
   }
-  if(/youtube\.com|youtu\.be|youtube-nocookie\.com/i.test(t)){
+  if(/youtube(?:-nocookie)?\.com|youtu\.be/i.test(t)){
     if(/\/clip\//i.test(t))
       return verdict("no", "✕ 안 되는 주소예요 — 유튜브 클립 주소",
         "클립 주소로는 원본 영상을 찾을 수 없어요. 클립이 아닌 <b>원본 영상의 주소</b>(watch?… 또는 youtu.be/…)를 복사해 주세요.");
@@ -4991,7 +5019,7 @@ function embedFallback(videoId, startSec, autoplay){
   var old = document.getElementById("ytPlayer");
   var frame = document.createElement("iframe");
   frame.id = "ytPlayer";
-  frame.src = "https://www.youtube-nocookie.com/embed/" + videoId
+  frame.src = "https://www.youtube.com/embed/" + videoId
     + "?rel=0&playsinline=1&fs=0&enablejsapi=1&widgetid=1&origin=" + encodeURIComponent(location.origin)
     + "&start=" + (startSec || 0) + (autoplay ? "&autoplay=1" : "");
   frame.allow = "accelerometer; autoplay; encrypted-media; picture-in-picture";
@@ -5026,7 +5054,7 @@ function setAdPlaying(on){
 function onYouTubeWidgetMessage(ev){
   if(!ev || typeof ev.data !== "string" || !ev.data) return;
   var origin = String(ev.origin || "").replace(/^https?:\/\//, "");
-  if(!/(^|\.)youtube(-nocookie)?\.com$/.test(origin)) return;
+  if(!/(^|\.)youtube(?:-nocookie)?\.com$/.test(origin)) return;
   var data;
   try{ data = JSON.parse(ev.data); }catch(e){ return; }
   if(!data || typeof data !== "object") return;
