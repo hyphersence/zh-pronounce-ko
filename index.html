@@ -6596,10 +6596,14 @@ if(input && resultEl) render();
   ]).then(function(res){
     show(res[0] && res[0].value, res[1] && res[1].value);
   }).catch(function(){
+    /* GoatCounter 공개 카운터: 응답이 최대 4시간 캐시되고, 기간의 끝(end)은 그날 0시(UTC)라 다음 날 날짜를 넣어야 그날 전체가 잡힌다 */
     var enc = encodeURIComponent(GC_PATH);
+    var n = new Date(day + "T00:00:00Z");
+    n.setUTCDate(n.getUTCDate() + 1);
+    var next = n.toISOString().slice(0, 10);
     Promise.all([
-      getJSON(GC + "/counter/" + enc + ".json?start=" + day + "&end=" + day),
-      getJSON(GC + "/counter/" + enc + ".json")
+      getJSON(GC + "/counter/" + enc + ".json?start=" + day + "&end=" + next),
+      getJSON(GC + "/counter/" + enc + ".json?start=2000-01-01&end=2099-12-31")
     ]).then(function(res){
       show(res[0] && res[0].count, res[1] && res[1].count);
     }).catch(function(){});
