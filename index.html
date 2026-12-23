@@ -6744,7 +6744,7 @@ if(shouldSkipVisit){
 /* 방문자 수 배지: 실시간 일별·누적 카운터(Abacus) → 실패하면 GoatCounter 공개 카운터로 대체 표시. 둘 다 실패하면 조용히 숨김 */
 (function(){
   /* shouldSkipVisit(본인·봇)이면 /hit/ 로 집계하지 않고 읽기 전용 /get/ 으로 배지 숫자만 표시 */
-  var AB = "https://abacus.jasoncameron.dev" + (shouldSkipVisit ? "/get/" : "/hit/") + "/hyphersence.github.io/";
+  var AB = "https://abacus.jasoncameron.dev" + (shouldSkipVisit ? "/get" : "/hit") + "/hyphersence.github.io/";
   var AB_KEY = "zh-pronounce-ko";
   var GC = "https://hyphersence.goatcounter.com";
   var GC_PATH = "/zh-pronounce-ko";
