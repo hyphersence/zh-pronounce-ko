@@ -756,6 +756,11 @@ textarea::placeholder{color:var(--muted);font-weight:500;font-size:17px}
 .share-btn:hover{border-color:var(--blue);color:var(--blue)}
 .share-btn:active{transform:translateY(1px)}
 .share-btn:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+/* 방문자 수 배지 (GoatCounter) */
+.visit-foot{display:flex;justify-content:center;align-items:center;gap:5px;flex-wrap:wrap;margin:0 auto;padding:0 16px 22px;max-width:1120px;font-size:11px;line-height:1.5;color:var(--muted);opacity:.72;letter-spacing:0}
+.visit-foot[hidden]{display:none}
+.visit-foot b{font-weight:650;color:var(--muted)}
+.visit-dot{opacity:.6}
 </style>
 </head>
 <body>
@@ -971,6 +976,10 @@ textarea::placeholder{color:var(--muted);font-weight:500;font-size:17px}
   </section>
 
 </main>
+<footer class="visit-foot" id="visitFoot" hidden aria-label="방문자 수">
+  <span>오늘 <b id="visitToday">—</b>명</span><span class="visit-dot" aria-hidden="true">·</span><span>누적 <b id="visitTotal">—</b>명</span>
+</footer>
+
 <div class="toast" id="toast" role="status"></div>
 <script>
 
@@ -6544,6 +6553,45 @@ if(input && resultEl) render();
     document.addEventListener("DOMContentLoaded", autoLoadFromQuery);
   else
     autoLoadFromQuery();
+})();
+</script>
+<script data-goatcounter="https://hyphersence.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script>
+/* 방문자 수 배지: GoatCounter 공개 카운터에서 오늘·누적을 읽어 하단에 표시 (실패하면 조용히 숨김) */
+(function(){
+  var GC = "https://hyphersence.goatcounter.com";
+  var PATH = "/zh-pronounce-ko/";
+  var foot = document.getElementById("visitFoot");
+  var todayEl = document.getElementById("visitToday");
+  var totalEl = document.getElementById("visitTotal");
+  if(!foot || !todayEl || !totalEl || !window.fetch) return;
+  function fmt(n){ n = Number(n) || 0; return n.toLocaleString("ko-KR"); }
+  function get(url){
+    return fetch(url, {cache: "no-store"}).then(function(r){
+      if(!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    });
+  }
+  function todayKey(){
+    try{
+      return new Intl.DateTimeFormat("en-CA", {timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit"}).format(new Date());
+    }catch(e){
+      var d = new Date();
+      return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    }
+  }
+  var enc = encodeURIComponent(PATH);
+  var suffix = ".json?_=" + Date.now();
+  var today = todayKey();
+  Promise.all([
+    get(GC + "/counter/" + enc + suffix),
+    get(GC + "/counter/" + enc + suffix + "&start=" + today + "&end=" + today)
+  ]).then(function(res){
+    if(!res[0] || res[0].count == null || !res[1] || res[1].count == null) return;
+    todayEl.textContent = fmt(res[1].count);
+    totalEl.textContent = fmt(res[0].count);
+    foot.hidden = false;
+  }).catch(function(){});
 })();
 </script>
 </body>
