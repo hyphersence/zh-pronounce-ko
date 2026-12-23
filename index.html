@@ -662,6 +662,7 @@ textarea::placeholder{color:var(--muted);font-weight:500;font-size:17px}
 .cap-mean{display:block;color:var(--amber-ink);font-size:calc(14.5px * var(--cap-list-scale,1));line-height:1.45;margin-top:2px}
 .cap-list.hide-en .cap-en{display:none}
 .cap-list.hide-mean .cap-mean{display:none}
+.cap-mean.loading{opacity:.5}
 .cap-practice{
   flex:0 0 auto;border:1.5px solid var(--line);background:var(--card);color:var(--ink);
   border-radius:999px;padding:6px 12px;font-size:13px;font-weight:750;min-height:38px;margin-top:2px;
@@ -4748,6 +4749,7 @@ function renderCaptions(segments, title, author, onProgress, onDone){
   document.getElementById("playerWrap").style.display = ytState.videoId ? "" : "none";
   capList.innerHTML = "";
   ytState.capLineEls = [];
+  ytState.meanToken++;
   ytStage.classList.add("show");
   updateOverlay(-1);
   /* 변환과 목록 그리기를 한 번에 다 하면 긴 영상에서 화면이 멈춘다.
@@ -4812,28 +4814,245 @@ capList.addEventListener("click", function(ev){
 ["wheel", "touchmove", "pointerdown"].forEach(function(type){
   capList.addEventListener(type, function(){ ytState.manualScrollAt = Date.now(); }, { passive: true });
 });
+/* ── 뜻 보기: 문장 전체를 자연스러운 한국어로 번역한다 ──
+   Google 번역 무료 엔드포인트(gtx)를 20줄씩 묶어 호출해서
+   영상 한 편에 요청을 몇 번만 보내도록 줄인다.
+   같은 문장은 localStorage 캐시(최대 500개, 오래된 것부터 밀려남)와
+   메모리 캐시에서 바로 꺼낸다.
+   묶음 응답의 줄 수가 원본과 어긋나면 그 묶음만 한 줄씩(동시 2개)
+   다시 시도하고, 그래도 실패한 줄은 기존 오프라인 사전 뜻으로 둔다.
+   뜻 보기를 끄거나 다른 영상을 불러오면 ytState.meanToken을 올려
+   이전 요청 응답이 새 목록을 덮어쓰지 못하게 한다. */
+var MEAN_SL = "zh-CN";
+var MEAN_CACHE_KEY = "yt_mean_cache_zh_v1";
+var MEAN_CACHE_MAX = 500;
+var MEAN_BATCH_SIZE = 20;
+var MEAN_RETRY_CONCURRENCY = 2;
+var meanMemCache = {};
+var meanStoreCache = null;
+var meanSaveTimer = null;
+function meanCacheLoad(){
+  if(meanStoreCache) return meanStoreCache;
+  var out = {};
+  try{
+    var raw = localStorage.getItem(MEAN_CACHE_KEY);
+    var obj = raw ? JSON.parse(raw) : null;
+    if(obj && typeof obj === "object"){
+      for(var k in obj){
+        if(Object.prototype.hasOwnProperty.call(obj, k) && typeof obj[k] === "string")
+          out[k] = obj[k];
+      }
+    }
+  }catch(e){}
+  meanStoreCache = out;
+  return out;
+}
+function meanCacheTrim(){
+  var store = meanCacheLoad();
+  var keys = Object.keys(store);
+  var over = keys.length - MEAN_CACHE_MAX;
+  for(var i = 0; i < over; i++) delete store[keys[i]];
+}
+function meanCacheSave(){
+  if(meanSaveTimer) return;
+  meanSaveTimer = setTimeout(function(){
+    meanSaveTimer = null;
+    try{
+      meanCacheTrim();
+      localStorage.setItem(MEAN_CACHE_KEY, JSON.stringify(meanCacheLoad()));
+    }catch(e){}
+  }, 500);
+}
+function meanCacheGet(src){
+  if(Object.prototype.hasOwnProperty.call(meanMemCache, src)) return meanMemCache[src];
+  var store = meanCacheLoad();
+  if(Object.prototype.hasOwnProperty.call(store, src)){
+    var val = store[src];
+    /* 다시 쓴 문장은 뒤로 옮겨 오래된 것부터 밀려나게 한다(LRU) */
+    delete store[src];
+    store[src] = val;
+    meanMemCache[src] = val;
+    meanCacheSave();
+    return val;
+  }
+  return null;
+}
+function meanCacheSet(src, ko){
+  if(!src || !ko) return;
+  meanMemCache[src] = ko;
+  var store = meanCacheLoad();
+  if(store[src] === ko) return;
+  delete store[src];
+  store[src] = ko;
+  meanCacheTrim();
+  meanCacheSave();
+}
+function meanGtxUrl(text){
+  return "https://translate.googleapis.com/translate_a/single?client=gtx&sl="
+    + MEAN_SL + "&tl=ko&dt=t&q=" + encodeURIComponent(text);
+}
+function meanGtxParse(data){
+  if(!data || !data[0] || !data[0].length) return "";
+  var out = "";
+  for(var i = 0; i < data[0].length; i++){
+    var seg = data[0][i];
+    if(seg && typeof seg[0] === "string") out += seg[0];
+  }
+  return out;
+}
+function meanGtxFetch(text){
+  return new Promise(function(resolve, reject){
+    var done = false;
+    var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var timer = setTimeout(function(){
+      if(done) return;
+      done = true;
+      if(ctrl){ try{ ctrl.abort(); }catch(e){} }
+      reject(new Error("timeout"));
+    }, 15000);
+    fetch(meanGtxUrl(text), ctrl ? { signal: ctrl.signal } : {}).then(function(res){
+      if(!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    }).then(function(data){
+      if(done) return;
+      done = true;
+      clearTimeout(timer);
+      resolve(meanGtxParse(data));
+    }, function(err){
+      if(done) return;
+      done = true;
+      clearTimeout(timer);
+      reject(err);
+    });
+  });
+}
 function fillMeanings(){
   var token = ++ytState.meanToken;
-  var idx = 0;
-  var total = ytState.captions.length;
-  function processChunk(){
-    if(token !== ytState.meanToken) return;
-    var startedAt = Date.now();
-    var chunkStart = idx;
-    while(idx < total && idx - chunkStart < 20 && Date.now() - startedAt < 8){
-      var c = ytState.captions[idx];
-      if(c.mean == null){
-        try{ c.mean = analyze(c.en).translation.text; }
-        catch(e){ c.mean = ""; }
-      }
-      var line = ytState.capLineEls[idx];
-      var el = line && line.querySelector(".cap-mean");
-      if(el && !el.textContent) el.textContent = c.mean;
-      idx++;
-    }
-    if(idx < total) setTimeout(processChunk, 0);
+  var caps = ytState.captions;
+  var total = caps ? caps.length : 0;
+  if(!total) return;
+  function meanElAt(i){
+    var line = ytState.capLineEls && ytState.capLineEls[i];
+    return line && line.querySelector ? line.querySelector(".cap-mean") : null;
   }
-  processChunk();
+  var groups = [];
+  var bySrc = {};
+  for(var i = 0; i < total; i++){
+    var c = caps[i];
+    var el = meanElAt(i);
+    var src = String(c.en || "").trim();
+    if(c.mean && c.meanOk){
+      if(el && el.textContent !== c.mean){ el.textContent = c.mean; el.classList.remove("loading"); }
+      continue;
+    }
+    if(!src){ if(el) el.textContent = ""; continue; }
+    var hit = meanCacheGet(src);
+    if(hit != null){
+      c.mean = hit; c.meanOk = true;
+      if(el){ el.textContent = hit; el.classList.remove("loading"); }
+      continue;
+    }
+    if(el){
+      if(el.textContent !== "번역 중…") el.textContent = "번역 중…";
+      el.classList.add("loading");
+    }
+    var g = bySrc[src];
+    if(!g){
+      g = { src: src, idxs: [] };
+      bySrc[src] = g;
+      groups.push(g);
+    }
+    g.idxs.push(i);
+  }
+  if(!groups.length) return;
+  /* 20줄씩 묶고, 주소가 너무 길어지지 않게(5000자 안팎) 나눈다 */
+  var batches = [];
+  var cur = [], curLen = 0;
+  for(var gi = 0; gi < groups.length; gi++){
+    var g2 = groups[gi];
+    var encLen = encodeURIComponent(g2.src).length + 3;
+    if(cur.length && (cur.length >= MEAN_BATCH_SIZE || curLen + encLen > 5000)){
+      batches.push(cur);
+      cur = []; curLen = 0;
+    }
+    cur.push(g2);
+    curLen += encLen;
+  }
+  if(cur.length) batches.push(cur);
+  function applyMean(g, ko, ok){
+    for(var n = 0; n < g.idxs.length; n++){
+      var idx2 = g.idxs[n];
+      var cc = caps[idx2];
+      if(cc){ cc.mean = ko; cc.meanOk = !!ok; }
+      var el2 = meanElAt(idx2);
+      if(el2){
+        el2.textContent = ko || "";
+        el2.classList.remove("loading");
+      }
+    }
+  }
+  function applyFallback(g){
+    var ko = "";
+    try{ ko = String(analyze(g.src).translation.text || "").trim(); }catch(e){ ko = ""; }
+    applyMean(g, ko, false);
+  }
+  /* 한 줄씩 다시 시도(동시에 MEAN_RETRY_CONCURRENCY개까지만) */
+  function retryLines(batch, done){
+    var next = 0, active = 0, finished = 0;
+    function launch(){
+      while(active < MEAN_RETRY_CONCURRENCY && next < batch.length){
+        var g = batch[next++];
+        active++;
+        (function(g){
+          meanGtxFetch(g.src).then(function(out){
+            if(token !== ytState.meanToken) return;
+            var ko = String(out || "").replace(/\s+/g, " ").trim();
+            if(ko){ meanCacheSet(g.src, ko); applyMean(g, ko, true); }
+            else applyFallback(g);
+          }, function(){
+            if(token !== ytState.meanToken) return;
+            applyFallback(g);
+          }).then(function(){
+            if(token !== ytState.meanToken) return;
+            active--;
+            finished++;
+            if(finished >= batch.length) done();
+            else launch();
+          });
+        })(g);
+      }
+    }
+    launch();
+  }
+  var bi = 0;
+  function runNextBatch(){
+    if(token !== ytState.meanToken) return;
+    if(bi >= batches.length) return;
+    var batch = batches[bi++];
+    var joined = batch.map(function(g){ return g.src; }).join("\n");
+    meanGtxFetch(joined).then(function(out){
+      if(token !== ytState.meanToken) return;
+      var parts = String(out || "").split("\n").map(function(s){ return s.trim(); });
+      var aligned = parts.length === batch.length;
+      if(aligned){
+        for(var k = 0; k < parts.length; k++) if(!parts[k]){ aligned = false; break; }
+      }
+      if(aligned){
+        for(var j = 0; j < batch.length; j++){
+          meanCacheSet(batch[j].src, parts[j]);
+          applyMean(batch[j], parts[j], true);
+        }
+        runNextBatch();
+      }else{
+        /* 줄 수가 어긋나면 이 묶음만 한 줄씩 다시 시도한다 */
+        retryLines(batch, runNextBatch);
+      }
+    }, function(){
+      if(token !== ytState.meanToken) return;
+      retryLines(batch, runNextBatch);
+    });
+  }
+  runNextBatch();
 }
 function updateOverlay(idx){
   var c = ytState.captions[idx];
@@ -6030,6 +6249,7 @@ bindToggle("tgMeaning", false, function(on){
   ytState.showMeaning = on;
   capList.classList.toggle("hide-mean", !on);
   if(on) fillMeanings();
+  else ytState.meanToken++;
 });
 bindToggle("tgRepeat", false, function(on){
   ytState.repeat = on;
