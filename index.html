@@ -850,7 +850,7 @@ textarea::placeholder{color:var(--muted);font-weight:500;font-size:17px}
         <button type="button" class="pbtn" id="ytStopBtn" disabled>❚❚ 멈춤</button>
         <button type="button" class="pbtn full" id="ytFullBtn">⛶ 전체화면</button>
       </div>
-      <a class="yt-open-app" id="ytOpenAppBtn" href="#" target="_blank" rel="noopener noreferrer" hidden>프리미엄 유저 웹에서 열기 ↗</a>
+      <a class="yt-open-app" id="ytOpenAppBtn" href="#" target="_blank" rel="noopener noreferrer" hidden>프리미엄 유저 Chrome에서 열기 ↗</a>
       <div class="cap-size-bar" aria-label="자막 크기 조절">
         <span class="cap-size-label" id="capSizeLabel">자막 크기</span>
         <select class="cap-size-preset" id="capSizePreset" aria-labelledby="capSizeLabel">
@@ -3759,12 +3759,25 @@ function updatePlayBtn(){
   if(ytStopBtn) ytStopBtn.style.display = show;
   var fullBtn = document.getElementById("ytFullBtn");
   if(fullBtn) fullBtn.style.display = show;
-  /* '프리미엄 유저 웹에서 열기': 지금 불러온 영상 주소로 바꾸고,
-     불러온 영상이 없으면 숨긴다. */
+  /* '프리미엄 유저 Chrome에서 열기': 같은 영상(?v=)을 우리 변환기 웹으로 열어
+     자동으로 불러오게 한다. 안드로이드에서는 Chrome 앱을 바로 부르는
+     intent:// 주소를 쓰고, 그 밖의 기기에서는 같은 주소를 새 창으로 연다. */
   var openBtn = document.getElementById("ytOpenAppBtn");
   if(openBtn){
-    if(ytState.videoId){
-      openBtn.href = "https://www.youtube.com/watch?v=" + ytState.videoId;
+    var openId = ytState.videoId;
+    if(openId && /^[A-Za-z0-9_-]{11}$/.test(openId)){
+      var openPageUrl = "https://hyphersence.github.io/zh-pronounce-ko/?v=" + encodeURIComponent(openId);
+      if(/Android/i.test(navigator.userAgent)){
+        openBtn.href = "intent://hyphersence.github.io/zh-pronounce-ko/?v=" +
+          encodeURIComponent(openId) +
+          "#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=" +
+          encodeURIComponent(openPageUrl) + ";end";
+        openBtn.removeAttribute("target");
+      } else {
+        openBtn.href = openPageUrl;
+        openBtn.setAttribute("target", "_blank");
+      }
+      openBtn.setAttribute("rel", "noopener noreferrer");
       openBtn.hidden = false;
     } else {
       openBtn.hidden = true;
@@ -6512,6 +6525,23 @@ if(input && resultEl) render();
       copyAndNotify();
     }
   });
+})();
+/* 주소 끝에 ?v=<11자 영상 ID>를 붙여 열면 그 영상을 바로 불러온다.
+   ?v=2 같은 짧은 캐시 버스팅 값은 11자 ID가 아니라 무시된다. */
+(function(){
+  var autoId = "";
+  try{ autoId = new URLSearchParams(location.search).get("v") || ""; }catch(e){ autoId = ""; }
+  if(!/^[A-Za-z0-9_-]{11}$/.test(autoId)) return;
+  function autoLoadFromQuery(){
+    if(ytState.loading || ytState.videoId) return;
+    ytUrlInput.value = "https://www.youtube.com/watch?v=" + autoId;
+    if(typeof updateAddressVerdict === "function") updateAddressVerdict();
+    loadYouTube(ytUrlInput.value);
+  }
+  if(document.readyState === "loading")
+    document.addEventListener("DOMContentLoaded", autoLoadFromQuery);
+  else
+    autoLoadFromQuery();
 })();
 </script>
 </body>
