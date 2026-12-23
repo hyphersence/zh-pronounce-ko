@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://hyphersence.github.io/zh-pronounce-ko/sitemap.xml
