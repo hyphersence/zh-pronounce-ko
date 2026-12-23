@@ -43,6 +43,11 @@
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
 <title>중국어 발음 한글 변환기</title>
+<meta name="description" content="유튜브 중국어 영상을 들리는 소리 그대로 한글 발음 자막으로 보세요!" />
+<meta property="og:title" content="중국어 발음 한글 변환기" />
+<meta property="og:description" content="유튜브 중국어 영상을 들리는 소리 그대로 한글 발음 자막으로 보세요!" />
+<meta property="og:url" content="https://hyphersence.github.io/zh-pronounce-ko/" />
+<meta property="og:type" content="website" />
 <style>
 :root{
   --bg:#e9eef9; --bg2:#dfe8fb; --card:#ffffff; --card2:#f4f7ff;
@@ -184,6 +189,7 @@ textarea::placeholder{color:var(--muted);font-weight:500;font-size:17px}
   opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:90;max-width:92vw;text-align:center;
 }
 .toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.multi{border-radius:18px;padding:12px 18px;line-height:1.45}
 .voice-box{margin-top:16px;border-top:1px dashed var(--line);padding-top:14px}
 .voice-box h3{font-size:13.5px;color:var(--muted);margin:0 0 9px;font-weight:700}
 .voice-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -716,10 +722,26 @@ textarea::placeholder{color:var(--muted);font-weight:500;font-size:17px}
 }
 .lang-switch a[aria-current="page"]{background:#2451e6;border-color:#2451e6;color:#fff}
 .lang-switch a:not([aria-current="page"]):active{transform:translateY(1px)}
+/* 이 웹 공유하기: 맨 위 오른쪽 컴팩트 보조 버튼 */
+.top-util{display:flex;justify-content:flex-end;margin:0 0 6px}
+.share-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  min-height:44px;padding:6px 14px;border-radius:999px;
+  border:1.5px solid var(--line);background:var(--card2);color:var(--ink);
+  font:inherit;font-size:13px;font-weight:750;line-height:1.1;white-space:nowrap;
+  cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  transition:border-color .15s ease,color .15s ease,transform .15s ease;
+}
+.share-btn:hover{border-color:var(--blue);color:var(--blue)}
+.share-btn:active{transform:translateY(1px)}
+.share-btn:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 </style>
 </head>
 <body>
 <main class="wrap">
+  <div class="top-util">
+    <button type="button" class="share-btn" id="shareBtn" aria-label="이 웹 공유하기">📤 공유하기</button>
+  </div>
 
   <nav class="lang-switch" aria-label="언어 선택">
     <a href="https://hyphersence.github.io/en-pronounce-ko/">영어</a>
@@ -3132,11 +3154,12 @@ var toastEl = document.getElementById("toast");
 var current = null;
 var recentList = [];
 var toastTimer = null;
-function toast(msg){
+function toast(msg, ms, multi){
+  toastEl.classList.toggle("multi", !!multi);
   toastEl.textContent = msg;
   toastEl.classList.add("show");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(function(){ toastEl.classList.remove("show"); }, 2400);
+  toastTimer = setTimeout(function(){ toastEl.classList.remove("show"); }, ms || 2400);
 }
 function esc(s){
   return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -6189,6 +6212,67 @@ updatePlayBtn();
 updateAddressVerdict();
 
 if(input && resultEl) render();
+
+/* 이 웹 공유하기: 모바일 공유 시트 → 안 되면 링크 복사 + 안내 */
+(function(){
+  var shareBtn = document.getElementById("shareBtn");
+  if(!shareBtn) return;
+  var SHARE_DATA = {
+    title: "중국어 발음 한글 변환기",
+    text: "유튜브 중국어 영상을 들리는 소리 그대로 한글 발음 자막으로 보세요!",
+    url: "https://hyphersence.github.io/zh-pronounce-ko/"
+  };
+  var SHARE_COPIED_MSG = "링크를 복사했어요! 카톡이나 문자로 붙여넣어 공유하세요.";
+  function legacyCopy(text){
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.top = "0";
+    ta.style.left = "-9999px";
+    document.body.appendChild(ta);
+    try{
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+    }catch(e){}
+    var ok = false;
+    try{ ok = document.execCommand("copy"); }catch(e){ ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+  function copyAndNotify(){
+    function done(){ toast(SHARE_COPIED_MSG, 2500, true); }
+    function fail(){ toast("주소창의 링크를 복사해 공유해 주세요."); }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(SHARE_DATA.url).then(done, function(){
+        if(legacyCopy(SHARE_DATA.url)) done(); else fail();
+      });
+    } else if(legacyCopy(SHARE_DATA.url)){
+      done();
+    } else {
+      fail();
+    }
+  }
+  shareBtn.addEventListener("click", function(){
+    if(navigator.share){
+      try{
+        var p = navigator.share(SHARE_DATA);
+        if(p && p.catch){
+          p.catch(function(err){
+            if(err && err.name === "AbortError") return;
+            copyAndNotify();
+          });
+        }
+      }catch(err){
+        if(err && err.name === "AbortError") return;
+        copyAndNotify();
+      }
+    } else {
+      copyAndNotify();
+    }
+  });
+})();
 </script>
 </body>
 </html>
