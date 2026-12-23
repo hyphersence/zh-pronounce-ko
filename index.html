@@ -761,6 +761,85 @@ textarea::placeholder{color:var(--muted);font-weight:500;font-size:17px}
 .visit-foot[hidden]{display:none}
 .visit-foot b{font-weight:650;color:var(--muted)}
 .visit-dot{opacity:.6}
+/* ===== 발음 디테일 표기 (r·l·th · 연음 ‿ · 약화) ===== */
+:root{
+  --pk-r:#c2410c; --pk-l:#0f766e; --pk-th:#6d28d9; --pk-tie:#0369a1;
+  --pk-r-line:rgba(194,65,12,.55); --pk-l-line:rgba(15,118,110,.55); --pk-th-line:rgba(109,40,217,.5);
+  --pk-t1:#dc2626; --pk-t2:#b45309; --pk-t3:#047857; --pk-t4:#1d4ed8; --pk-t5:#64748b;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --pk-r:#fdba74; --pk-l:#5eead4; --pk-th:#c4b5fd; --pk-tie:#7dd3fc;
+    --pk-r-line:rgba(253,186,116,.6); --pk-l-line:rgba(94,234,212,.6); --pk-th-line:rgba(196,181,253,.6);
+    --pk-t1:#fca5a5; --pk-t2:#fcd34d; --pk-t3:#6ee7b7; --pk-t4:#93c5fd; --pk-t5:#94a3b8;
+  }
+}
+/* 어두운 배경(영상 오버레이·민트 박스) 위에서는 밝은 계열 고정 */
+.cap-overlay, .mint, .say, .pk-dark, .sh-item.done{
+  --pk-r:#fdba74; --pk-l:#5eead4; --pk-th:#c4b5fd; --pk-tie:#7dd3fc;
+  --pk-r-line:rgba(253,186,116,.65); --pk-l-line:rgba(94,234,212,.65); --pk-th-line:rgba(196,181,253,.65);
+  --pk-t1:#fca5a5; --pk-t2:#fcd34d; --pk-t3:#6ee7b7; --pk-t4:#93c5fd; --pk-t5:#cbd5e1;
+}
+.pk-syl{ position:relative; display:inline-block; line-height:1.08; }
+.pk-has-ph{ padding-top:.52em; }
+.pk-has-ph::before{
+  content:attr(data-ph); position:absolute; left:50%; top:0; transform:translateX(-50%);
+  font-size:.44em; font-weight:850; line-height:1.05; letter-spacing:0; color:var(--pk-c);
+  pointer-events:none; white-space:nowrap; text-transform:lowercase;
+}
+.pk-r{ --pk-c:var(--pk-r); }
+.pk-l{ --pk-c:var(--pk-l); }
+.pk-th{ --pk-c:var(--pk-th); }
+.pk-has-ph.pk-r{ border-bottom:max(2px,.055em) solid var(--pk-r-line); }
+.pk-has-ph.pk-l{ border-bottom:max(2px,.055em) solid var(--pk-l-line); }
+.pk-has-ph.pk-th{ border-bottom:max(2px,.055em) solid var(--pk-th-line); }
+.pk-weak{ font-size:.7em; opacity:.74; font-weight:600; vertical-align:baseline; }
+.pk-tie{ display:inline-block; font-size:.8em; line-height:1; font-weight:800; color:var(--pk-tie); margin:0 -.04em; vertical-align:-.12em; pointer-events:none; }
+/* 끄기(디테일 표기 OFF) */
+html.pk-off .pk-has-ph{ padding-top:0; }
+html.pk-off .pk-has-ph::before{ display:none; }
+html.pk-off .pk-has-ph.pk-r, html.pk-off .pk-has-ph.pk-l, html.pk-off .pk-has-ph.pk-th{ border-bottom:0; }
+html.pk-off .pk-tie{ display:none; }
+html.pk-off .pk-zh-syl{ display:inline; }
+html.pk-off .pk-zh-syl .pk-tone{ display:none; }
+html.pk-off .pk-zh-syl .pk-hz.pk-r, html.pk-off .pk-zh-syl .pk-hz.pk-l{ border-bottom:0; }
+html.pk-off .pk-zh-syl .pk-hz.pk-r::after, html.pk-off .pk-zh-syl .pk-hz.pk-l::after{ display:none; }
+/* 범례 · 토글 */
+.pk-legend{ display:flex; flex-wrap:wrap; align-items:center; gap:1px 7px; margin:8px 2px 0; font-size:11.5px; line-height:1.55; color:var(--muted); font-weight:650; }
+.pk-legend b{ font-weight:850; }
+.pk-lg-r{ color:var(--pk-r); } .pk-lg-l{ color:var(--pk-l); } .pk-lg-th{ color:var(--pk-th); }
+.pk-lg-tie{ color:var(--pk-tie); font-weight:850; }
+.pk-lg-t1{ color:var(--pk-t1); } .pk-lg-t2{ color:var(--pk-t2); } .pk-lg-t3{ color:var(--pk-t3); }
+.pk-lg-t4{ color:var(--pk-t4); } .pk-lg-t5{ color:var(--pk-t5); }
+.pk-bar{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 10px; margin:0 2px; }
+.pk-bar .pk-legend{ margin:0; }
+.pk-toggle{ min-height:44px; padding:0 14px; border-radius:999px; border:1.5px solid var(--line); background:var(--card2, var(--fill)); color:var(--ink, var(--text)); font-size:12.5px; font-weight:800; line-height:1.2; white-space:nowrap; }
+.pk-toggle[aria-pressed="true"]{ background:var(--blue); border-color:var(--blue); color:var(--blue-ink); }
+.say .pk-weak, .cue .cue-ko .pk-weak, .sh-ko .pk-weak, .sh-ko .pk-zh-syl.pk-weak{ font-size:.68em; opacity:.8; }
+/* 중국어 성조(글자 바로 위) · 권설/ㄹ 표시(아래) */
+.pk-zh-syl{ display:inline-flex; flex-direction:column; align-items:center; vertical-align:bottom; line-height:1; margin:0 .015em; }
+.pk-zh-syl .pk-tone{ display:block; position:relative; width:.78em; height:.46em; font-size:.95em; line-height:0; color:transparent; -webkit-text-fill-color:transparent; overflow:hidden; }
+.pk-zh-syl .pk-tone::before{ content:''; position:absolute; left:4%; right:4%; top:4%; bottom:0; background:var(--pk-tc);
+  -webkit-mask:var(--pk-tone-mask) center/contain no-repeat; mask:var(--pk-tone-mask) center/contain no-repeat; }
+.pk-zh-syl .pk-hz{ display:block; line-height:1.06; }
+.pk-t1, .pk-lg-t1{ color:var(--pk-t1); --pk-tc:var(--pk-t1); --pk-tone-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2016%27%3E%3Crect%20x%3D%272%27%20y%3D%276%27%20width%3D%2720%27%20height%3D%273.8%27%20rx%3D%271.9%27%20fill%3D%27black%27%2F%3E%3C%2Fsvg%3E"); }
+.pk-t2, .pk-lg-t2{ color:var(--pk-t2); --pk-tc:var(--pk-t2); --pk-tone-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2016%27%3E%3Cpath%20d%3D%27M3.5%2013%20L20.5%203.4%27%20stroke%3D%27black%27%20stroke-width%3D%273.8%27%20stroke-linecap%3D%27round%27%20fill%3D%27none%27%2F%3E%3C%2Fsvg%3E"); }
+.pk-t3, .pk-lg-t3{ color:var(--pk-t3); --pk-tc:var(--pk-t3); --pk-tone-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2016%27%3E%3Cpath%20d%3D%27M3.5%204%20L12%2013%20L20.5%204%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%273.6%27%20stroke-linejoin%3D%27round%27%20stroke-linecap%3D%27round%27%2F%3E%3C%2Fsvg%3E"); }
+.pk-t4, .pk-lg-t4{ color:var(--pk-t4); --pk-tc:var(--pk-t4); --pk-tone-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2016%27%3E%3Cpath%20d%3D%27M3.5%203.4%20L20.5%2013%27%20stroke%3D%27black%27%20stroke-width%3D%273.8%27%20stroke-linecap%3D%27round%27%20fill%3D%27none%27%2F%3E%3C%2Fsvg%3E"); }
+.pk-t5, .pk-lg-t5{ color:var(--pk-t5); --pk-tc:var(--pk-t5); --pk-tone-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2016%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%278%27%20r%3D%272.7%27%20fill%3D%27black%27%2F%3E%3C%2Fsvg%3E"); }
+.pk-zh-syl .pk-tone.pk-t5{ width:.42em; height:.3em; }
+.pk-zh-syl .pk-hz.pk-r{ border-bottom:max(2px,.055em) solid var(--pk-r-line); }
+.pk-zh-syl .pk-hz.pk-l{ border-bottom:max(2px,.055em) solid var(--pk-l-line); }
+.pk-zh-syl .pk-hz.pk-r::after{ content:'r'; font-size:.4em; font-weight:850; vertical-align:sub; margin-left:.05em; color:var(--pk-r); line-height:1; letter-spacing:0; }
+.pk-zh-syl .pk-hz.pk-l::after{ content:'l'; font-size:.4em; font-weight:850; vertical-align:sub; margin-left:.05em; color:var(--pk-l); line-height:1; letter-spacing:0; }
+.pk-zh-syl.pk-weak{ font-size:.7em; opacity:.76; }
+/* 범례의 성조 기호도 같은 모양으로 */
+.pk-lg-t1,.pk-lg-t2,.pk-lg-t3,.pk-lg-t4,.pk-lg-t5{ display:inline-block; position:relative; width:1.05em; height:.78em; font-size:1em; line-height:0; color:transparent; -webkit-text-fill-color:transparent; overflow:hidden; vertical-align:-.04em; }
+.pk-lg-t1::before,.pk-lg-t2::before,.pk-lg-t3::before,.pk-lg-t4::before,.pk-lg-t5::before{ content:''; position:absolute; left:2%; right:2%; top:6%; bottom:0; background:var(--pk-tc);
+  -webkit-mask:var(--pk-tone-mask) center/contain no-repeat; mask:var(--pk-tone-mask) center/contain no-repeat; }
+.pk-lg-t5{ width:.72em; }
+
+
 </style>
 </head>
 <body>
@@ -883,6 +962,7 @@ textarea::placeholder{color:var(--muted);font-weight:500;font-size:17px}
         <button type="button" class="btn toggle-btn" id="tgRepeat" aria-pressed="false">↺ 지금 줄 반복</button>
         <button type="button" class="btn toggle-btn" id="tgScroll" aria-pressed="true">자동 스크롤</button>
         <button type="button" class="btn toggle-btn" id="tgRotate" aria-pressed="true">↻ 세로면 가로로 돌리기</button>
+        <button type="button" class="btn toggle-btn" id="tgDetail" data-pk-toggle aria-pressed="true">디테일 표기</button>
         <div class="seg" role="group" aria-label="영상 속도">
           <button type="button" data-rate="0.5" aria-pressed="false">0.5배</button>
           <button type="button" data-rate="0.75" aria-pressed="false">0.75배</button>
@@ -890,6 +970,7 @@ textarea::placeholder{color:var(--muted);font-weight:500;font-size:17px}
           <button type="button" data-rate="1.25" aria-pressed="false">1.25배</button>
         </div>
       </div>
+      <p class="pk-legend" id="pkLegend" aria-label="발음 표기 범례"><span><b class="pk-lg-t1">ˉ</b>1 <b class="pk-lg-t2">ˊ</b>2 <b class="pk-lg-t3">ˇ</b>3 <b class="pk-lg-t4">ˋ</b>4 <b class="pk-lg-t5">·</b>경성</span><span aria-hidden="true">·</span><span>작은글=약화</span><span aria-hidden="true">·</span><span><b class="pk-lg-tie">‿</b>=연음</span><span aria-hidden="true">·</span><span><b class="pk-lg-r">r</b>권설</span><span aria-hidden="true">·</span><span><b class="pk-lg-l">l</b></span></p>
       </div><!-- /fs-controls -->
       <div class="fs-notice" id="fsNotice" role="status">
         <span id="fsNoticeText"></span>
@@ -2870,6 +2951,74 @@ function zhTokenize(text){
   return out;
 }
 
+/* ===== 발음 디테일 표기 엔진 (성조 ¯ˊˇˋ· · 권설 r · ㄹ l · 연독 ‿ · 경성 약화) ===== */
+var PKD = (function(){
+  var KEY = 'pk_detail_v1';
+  var on = true;
+  try { on = localStorage.getItem(KEY) !== '0'; } catch(e){}
+  function apply(){
+    try { document.documentElement.classList.toggle('pk-off', !on); } catch(e){}
+    var bs = document.querySelectorAll('[data-pk-toggle]');
+    for (var i = 0; i < bs.length; i++) bs[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+  function bind(){
+    var bs = document.querySelectorAll('[data-pk-toggle]');
+    for (var i = 0; i < bs.length; i++){
+      if (bs[i].getAttribute('data-pk-bound')) continue;
+      bs[i].setAttribute('data-pk-bound', '1');
+      bs[i].addEventListener('click', function(){
+        on = !on;
+        try { localStorage.setItem(KEY, on ? '1' : '0'); } catch(e){}
+        apply();
+      });
+    }
+    apply();
+  }
+  function escPk(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c];
+    });
+  }
+  function isSyl(ch){ if (!ch) return false; var c = ch.charCodeAt(0); return c >= 0xAC00 && c <= 0xD7A3; }
+  var TONE_CHAR = ['', 'ˉ', 'ˊ', 'ˇ', 'ˋ', '·'];
+  /* m: { ko, tone(1~5), weak, r, l, tie(뒤 음절과 이어 붙임) } */
+  function zhSylHtml(m){
+    var tc = TONE_CHAR[m.tone] || '';
+    var hz = 'pk-hz' + (m.r ? ' pk-r' : '') + (m.l ? ' pk-l' : '');
+    var outer = 'pk-zh-syl' + (m.weak ? ' pk-weak zh-weak' : '');
+    var out = '<span class="' + outer + '"><span class="pk-tone pk-t' + (m.tone || 0) + '" aria-hidden="true">' + tc +
+      '</span><span class="' + hz + '">' + escPk(m.ko) + '</span></span>';
+    if (m.tie) out += '<span class="pk-tie" aria-hidden="true">‿</span>';
+    return out;
+  }
+  function zhChunk(text, meta, segs, weakWhole){
+    if (meta && meta.length){
+      var o = '';
+      for (var i = 0; i < meta.length; i++) o += zhSylHtml(meta[i]);
+      return o;
+    }
+    /* 메타가 없을 때(규칙 밖 글자 등)는 글자만 표시 */
+    var out = '';
+    for (var c = 0; c < text.length; c++){
+      var ch = text.charAt(c);
+      if (!isSyl(ch)){ out += escPk(ch); continue; }
+      out += '<span class="pk-zh-syl"><span class="pk-tone" aria-hidden="true"></span><span class="pk-hz">' + escPk(ch) + '</span></span>';
+    }
+    return out;
+  }
+  return {
+    isOn: function(){ return on; },
+    bind: bind,
+    apply: apply,
+    esc: escPk,
+    isSyl: isSyl,
+    zhSylHtml: zhSylHtml,
+    zhChunk: zhChunk,
+    TONE_CHAR: TONE_CHAR
+  };
+})();
+try { PKD.bind(); } catch(e){}
+
 /* ---------- 한 줄 변환 ---------- */
 function zhAnalyzeLine(line){
   var toks = zhTokenize(line);
@@ -2928,38 +3077,44 @@ function zhAnalyzeLine(line){
     }
   }
 
-  /* 4) 음절별 한글·병음 */
+  /* 4) 음절별 한글·병음 (+ 성조·권설·ㄹ·연독 메타) */
   var retroList = [], apicalList = [], umlautList = [], neutralList = [];
   for (var m = 0; m < items.length; m++){
     var it2 = items[m];
     if (it2.kind !== 'word' && it2.kind !== 'char') continue;
-    var koParts = [], koPlainParts = [], pyParts = [];
+    var koParts = [], koPlainParts = [], pyParts = [], metaParts = [];
     for (var q = 0; q < it2.syls.length; q++){
       var sy = it2.syls[q];
       var ko = zhSylKo(sy.base + '1', sy.r);
       var marked = zhMarkTone(sy.base, sy.tone) + sy.r;
       var isNeutral = sy.tone === 5;
+      var isRetro = zhIsRetro(sy.base) || !!sy.r;
+      var isL = /^l/.test(sy.base);
+      var sm = { ko: ko, tone: sy.tone, weak: isNeutral, r: isRetro, l: isL, tie: false };
       if (isNeutral){
-        koParts.push('<span class="zh-weak">' + ko + '</span>');
         koPlainParts.push('[' + ko + ']');
         neutralList.push({ w: it2.raw, py: marked, ko: ko });
       } else {
-        koParts.push(ko);
         koPlainParts.push(ko);
       }
+      metaParts.push(sm);
       pyParts.push(marked);
       if (zhIsRetro(sy.base) && retroList.indexOf(sy.base) < 0) retroList.push(sy.base);
       if (zhIsApical(sy.base)) apicalList.push(sy.base);
       if (zhIsUmlaut(sy.base) && umlautList.indexOf(sy.base) < 0) umlautList.push(sy.base);
     }
+    /* 성조 변조(3+3→2+3, 一·不 변조)가 일어난 음절은 다음 음절과 이어 붙여 표시 */
+    for (var tq = 0; tq < it2.syls.length - 1; tq++){ if (it2.syls[tq].changed) metaParts[tq].tie = true; }
+    for (var hq = 0; hq < metaParts.length; hq++) koParts.push(PKD.zhSylHtml(metaParts[hq]));
     it2.koHtml = koParts.join('');
     it2.koPlain = koPlainParts.join('');
+    it2.sylMeta = metaParts;
     it2.pinyin = pyParts.join(' ');
   }
 
   /* 5) 문장 조립 (단어 사이는 띄어쓰기) */
   var koHtml = '', koText = '', pyText = '', outWords = [];
-  var prevType = '';
+  var prevType = '', carryTie = false;
   for (var o = 0; o < items.length; o++){
     var it3 = items[o];
     if (it3.kind === 'punct'){
@@ -2974,14 +3129,19 @@ function zhAnalyzeLine(line){
       continue;
     }
     if (prevType === 'word' || prevType === 'char' || prevType === 'other' || prevType === 'punct'){
-      if (koHtml.length){ koHtml += ' '; koText += ' '; pyText += ' '; }
+      if (koHtml.length){
+        if (carryTie && (it3.kind === 'word' || it3.kind === 'char')){
+          koHtml += '<span class="pk-tie" aria-hidden="true">‿</span>'; pyText += ' ';
+        } else { koHtml += ' '; koText += ' '; pyText += ' '; }
+      }
     }
     var wHtml = it3.koHtml, wPlain = it3.koPlain;
     koHtml += wHtml; koText += wPlain; pyText += it3.pinyin;
     prevType = it3.kind;
+    carryTie = !!(it3.syls && it3.syls.length && it3.syls[it3.syls.length - 1].changed);
     outWords.push({
       raw: it3.raw, ko: wPlain, koHtml: wHtml, pinyin: it3.pinyin, mean: it3.mean,
-      known: it3.known,
+      known: it3.known, sylMeta: it3.sylMeta || null,
       tones: it3.syls.map(function(s){ return { orig: s.origTone, tone: s.tone, changed: s.changed }; }),
       retro: it3.syls.some(function(s){ return zhIsRetro(s.base); }),
       neutral: it3.syls.some(function(s){ return s.tone === 5; }),
@@ -3107,7 +3267,7 @@ function zhWebAnalyze(text, opts){
   var raw = String(text == null ? '' : text);
   var toks = zhTokenize(raw);
   var words = [], entries = [], display = [];
-  var connected = [], connectedWeak = [], connectedWeakSegs = [], connectedWords = [];
+  var connected = [], connectedWeak = [], connectedWeakSegs = [], connectedWords = [], connectedMeta = [];
   var notes = [], seenNote = {};
   var truncated = false, count = 0;
   for (var i = 0; i < toks.length; i++){
@@ -3137,6 +3297,7 @@ function zhWebAnalyze(text, opts){
     if (weakWhole) segs = [];
     connectedWeakSegs.push(segs);
     connectedWords.push([w.raw]);
+    connectedMeta.push(w.sylMeta || null);
     if (!skipTrans){
       var useRules = (toks.length <= 2) ? one.rules : one.rules.slice(0, 1);
       for (var r = 0; r < useRules.length; r++){
@@ -3152,10 +3313,12 @@ function zhWebAnalyze(text, opts){
     var full = zhAnalyze(raw);
     if (full){ meanText = full.meaningPlain; exact = full.exact; }
   }
+  var pkHtmls = null;
+  try { pkHtmls = connected.map(function(c, ix){ return PKD.zhChunk(c, connectedMeta[ix], connectedWeakSegs[ix], connectedWeak[ix]); }); } catch(e){ pkHtmls = null; }
   return {
     tokens: display, words: words, entries: entries,
     connected: connected, connectedWeak: connectedWeak, connectedWeakSegs: connectedWeakSegs,
-    connectedWords: connectedWords, notes: notes.slice(0, 6),
+    connectedWords: connectedWords, connectedMeta: connectedMeta, connectedPkHtml: pkHtmls, notes: notes.slice(0, 6),
     translation: { text: meanText, exact: exact },
     norm: words.join(' '), truncated: truncated
   };
@@ -3198,7 +3361,8 @@ function esc(s){
 }
 /* 덩어리 안의 힘 빼서 말하는 부분만 작게 보여준다.
    예: 루커릿 → 루 + 커(작게) + 릿 */
-function chunkSegHtml(text, segs, weakWhole){
+function chunkSegHtml(text, segs, weakWhole, pkHtml){
+  if(pkHtml != null) return '<span class="chunk pk-chunk">' + pkHtml + '</span>';
   if(!segs || !segs.length){
     var cls = "chunk" + (weakWhole ? " weak-chunk" : "");
     return '<span class="'+cls+'">'+esc(text)+'</span>';
@@ -3213,9 +3377,9 @@ function chunkSegHtml(text, segs, weakWhole){
   if(pos < text.length) out += esc(text.slice(pos));
   return '<span class="chunk">'+out+'</span>';
 }
-function chunkHtml(chunks, weak, segs){
+function chunkHtml(chunks, weak, segs, pkHtmls){
   return chunks.map(function(c, i){
-    return chunkSegHtml(c, segs && segs[i], weak && weak[i]);
+    return chunkSegHtml(c, segs && segs[i], weak && weak[i], pkHtmls && pkHtmls[i]);
   }).join(" ");
 }
 /* 자막 끊어 읽기: 의미 단위가 끊기는 곳에 슬래시(/)를 넣는다.
@@ -3267,12 +3431,13 @@ function captionChunkHtml(a){
   var chunks = a.connected || [];
   var weak = a.connectedWeak || [];
   var segs = a.connectedWeakSegs || [];
+  var pkH = a.connectedPkHtml || null;
   var groups = captionGroups(a);
   var htmlParts = [], textParts = [];
   groups.forEach(function(g){
     var hs = [], ts = [];
     for(var i = g[0]; i < g[1]; i++){
-      hs.push(chunkSegHtml(chunks[i], segs[i], weak[i]));
+      hs.push(chunkSegHtml(chunks[i], segs[i], weak[i], pkH && pkH[i]));
       ts.push(chunks[i]);
     }
     htmlParts.push(hs.join(" "));
@@ -3307,7 +3472,7 @@ function render(){
   }
   var html = "";
   html += '<div class="connected"><div class="label">말하는 그대로예요</div>'
-    + '<div class="big">'+chunkHtml(a.connected, a.connectedWeak, a.connectedWeakSegs)+'</div>'
+    + '<div class="big">'+chunkHtml(a.connected, a.connectedWeak, a.connectedWeakSegs, a.connectedPkHtml)+'</div>'
     + '<div class="hint">단어별로 붙여 적었고, 이어지는 말은 붙여서 보여줘요. 힘을 빼서 말하는 말(중간 전치사 to·of·by, 약한 조동사 can·could 등)은 작게 줄여 보여줘요.</div></div>';
   html += '<div class="meaning"><div class="label">뜻</div><div class="big">'+esc(a.translation.text)+'</div>'
     + (a.translation.exact ? "" : '<div class="gloss">문장 전체 번역 대신 단어 뜻을 순서대로 풀어 놓은 거예요.</div>')
