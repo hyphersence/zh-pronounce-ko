@@ -455,7 +455,7 @@ textarea::placeholder{color:var(--muted);font-weight:500;font-size:17px}
 .stage-shell.stage-big .player-bar{margin:0}
 .stage-shell.stage-big .pbtn{min-height:50px;background:rgba(26,36,71,.92);border-color:#2a3866;color:#eef2ff}
 .stage-shell.stage-big .pbtn.play{background:#2451e6;border-color:#2451e6;color:#fff}
-.stage-shell.stage-big .yt-open-app{min-height:44px;background:rgba(26,36,71,.92);border-color:#2a3866;color:#eef2ff}
+.stage-shell.stage-big .yt-open-app{min-height:44px;background:rgba(220,38,38,.2);border-color:#f87171;color:#fecaca}
 .stage-shell.stage-big .yt-options{
   margin:8px 0 0;border:0;border-radius:0;background:transparent;padding:0;
 }
@@ -529,11 +529,13 @@ textarea::placeholder{color:var(--muted);font-weight:500;font-size:17px}
 .pbtn:disabled{opacity:.45;cursor:not-allowed}
 /* 영상 밖 보조 버튼: 지금 불러온 영상을 유튜브 앱에서 연다.
    영상이 없을 때는 hidden으로 숨기고, 넘침이 없도록 자기 줄을 다 쓴다. */
+/* 영상 밖 보조 버튼: 프리미엄 강조를 위해 붉은 테두리·붉은 글자로 시선을 끈다.
+   라이트 대비 글자 6.0:1, 다크 글자 10.6:1. 영상이 없을 때는 hidden으로 숨긴다. */
 .yt-open-app{
   display:flex;align-items:center;justify-content:center;gap:6px;
   width:100%;box-sizing:border-box;min-height:46px;margin-top:8px;padding:8px 12px;
-  border:1.5px solid var(--line);border-radius:14px;
-  background:var(--card2);color:var(--ink);
+  border:2px solid #dc2626;border-radius:14px;
+  background:#fff5f5;color:#b91c1c;
   font-size:15px;font-weight:800;letter-spacing:.01em;text-decoration:none;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   -webkit-tap-highlight-color:transparent;touch-action:manipulation;
@@ -541,6 +543,9 @@ textarea::placeholder{color:var(--muted);font-weight:500;font-size:17px}
 }
 .yt-open-app[hidden]{display:none}
 .yt-open-app:active{transform:translateY(1px)}
+@media (prefers-color-scheme: dark){
+  .yt-open-app{border-color:#f87171;color:#fecaca;background:rgba(220,38,38,.14)}
+}
 /* 전체화면에서도 영상 밖 버튼이 영상 아래에 같이 보인다.
    나가기는 영상 위에도 작게 하나 더 남긴다. */
 .fs-exit{
@@ -845,7 +850,7 @@ textarea::placeholder{color:var(--muted);font-weight:500;font-size:17px}
         <button type="button" class="pbtn" id="ytStopBtn" disabled>❚❚ 멈춤</button>
         <button type="button" class="pbtn full" id="ytFullBtn">⛶ 전체화면</button>
       </div>
-      <a class="yt-open-app" id="ytOpenAppBtn" href="#" target="_blank" rel="noopener noreferrer" hidden>유튜브 앱에서 열기 ↗</a>
+      <a class="yt-open-app" id="ytOpenAppBtn" href="#" target="_blank" rel="noopener noreferrer" hidden>프리미엄 유저 웹에서 열기 ↗</a>
       <div class="cap-size-bar" aria-label="자막 크기 조절">
         <span class="cap-size-label" id="capSizeLabel">자막 크기</span>
         <select class="cap-size-preset" id="capSizePreset" aria-labelledby="capSizeLabel">
@@ -3754,7 +3759,7 @@ function updatePlayBtn(){
   if(ytStopBtn) ytStopBtn.style.display = show;
   var fullBtn = document.getElementById("ytFullBtn");
   if(fullBtn) fullBtn.style.display = show;
-  /* '유튜브 앱에서 열기': 지금 불러온 영상 주소로 바꾸고,
+  /* '프리미엄 유저 웹에서 열기': 지금 불러온 영상 주소로 바꾸고,
      불러온 영상이 없으면 숨긴다. */
   var openBtn = document.getElementById("ytOpenAppBtn");
   if(openBtn){
