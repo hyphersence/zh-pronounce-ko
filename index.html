@@ -6181,7 +6181,7 @@ function showFsNotice(html){
   text.innerHTML = html;
   box.classList.add("show");
   if(fsNoticeTimer) clearTimeout(fsNoticeTimer);
-  fsNoticeTimer = setTimeout(function(){ box.classList.remove("show"); }, 9000);
+  fsNoticeTimer = setTimeout(function(){ box.classList.remove("show"); }, 2000);
 }
 function hideFsNotice(){
   var box = document.getElementById("fsNotice");
