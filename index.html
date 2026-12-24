@@ -6221,6 +6221,10 @@ function enterBigScreen(){
      가로 화면으로 돌릴 수 있어 진짜로 끝까지 찬다.
      안 되면 조용히 넘기지 않고, 왜 안 됐는지 화면에 알려준다. */
   hideFsNotice();
+  /* 웹: 크롬이 전체화면 때마다 띄우는 안내 토스트를 피하려고 기기 전체화면(requestFullscreen)을
+     쓰지 않는다. 페이지가 화면을 가득 채우는 큰 화면만 쓴다. */
+  scheduleFit();
+  return;
   var req = shell.requestFullscreen || shell.webkitRequestFullscreen;
   if(!req){
     showFsNotice(fsLimitedReason(false));
