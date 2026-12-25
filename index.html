@@ -839,7 +839,6 @@ html.pk-off .pk-zh-syl .pk-hz.pk-r::after, html.pk-off .pk-zh-syl .pk-hz.pk-l::a
   -webkit-mask:var(--pk-tone-mask) center/contain no-repeat; mask:var(--pk-tone-mask) center/contain no-repeat; }
 .pk-lg-t5{ width:.72em; }
 
-
 </style>
 </head>
 <body>
@@ -854,16 +853,9 @@ html.pk-off .pk-zh-syl .pk-hz.pk-r::after, html.pk-off .pk-zh-syl .pk-hz.pk-l::a
     <button type="button" class="share-btn" id="shareBtn" aria-label="이 웹 공유하기">📤 공유하기</button>
   </div>
 
-  <div class="lead">
-    <div class="shadow-badge">🎙️ 듣고 바로 따라 말하는 스피킹 쉐도잉</div>
-    <h1>중국어를 <span class="hl">원어민 소리 그대로</span><br>한글로 읽어드려요</h1>
-    <p>성조·권설음까지 한글 발음 자막으로 따라 말하는 실전 <strong>스피킹 쉐도잉</strong>!
-    유튜브 영상의 <b>중국어 자막</b>을 불러와 <b>말하는 소리 그대로 한글 발음</b>과 <b>병음·뜻</b>으로 바꿔 드려요.
-    3성 변조(你好→니하오)·一/不 변조·경성·권설음(zh·ch·sh·r)까지 반영합니다. 예: 你好！ → <b>니하오!</b></p>
-  </div>
-
   <!-- 제휴 배너 슬롯(첫 화면 상단, 컴팩트): PARTNER_LINKS.cambly / .speakable / .italki 에 승인 https 주소를 넣으면 그 카드만 켜집니다.
        지금은 스피커블·italki가 켜져 있고, 캠블리는 승인 대기 중이라 숨김 상태입니다. -->
+
   <aside class="partner-slot partner-top" id="partnerSlot" aria-label="중국어 회화 제휴 추천" hidden>
     <div class="partner-grid">
       <a class="partner-card" id="partnerCambly" rel="sponsored noopener noreferrer" target="_blank" hidden>
@@ -885,6 +877,14 @@ html.pk-off .pk-zh-syl .pk-hz.pk-r::after, html.pk-off .pk-zh-syl .pk-hz.pk-l::a
     <p class="partner-disclosure" id="partnerDiscSpeakable">이 게시물은 스피커블 파트너스 활동의 일환으로, 이에 따른 수수료를 제공받습니다.</p>
     <p class="partner-disclosure" id="partnerDiscItalki" hidden>italki 링크는 어필리에이트 링크로, 첫 구매 시 수수료가 지급될 수 있습니다.</p>
   </aside>
+
+  <div class="lead">
+    <div class="shadow-badge">🎙️ 듣고 바로 따라 말하는 스피킹 쉐도잉</div>
+    <h1>중국어를 <span class="hl">원어민 소리 그대로</span><br>한글로 읽어드려요</h1>
+    <p>성조·권설음까지 한글 발음 자막으로 따라 말하는 실전 <strong>스피킹 쉐도잉</strong>!
+    유튜브 영상의 <b>중국어 자막</b>을 불러와 <b>말하는 소리 그대로 한글 발음</b>과 <b>병음·뜻</b>으로 바꿔 드려요.
+    3성 변조(你好→니하오)·一/不 변조·경성·권설음(zh·ch·sh·r)까지 반영합니다. 예: 你好！ → <b>니하오!</b></p>
+  </div>
 
   <section class="card yt-card" id="ytSection" aria-label="유튜브 한글 발음 자막">
     <h2>유튜브 영상으로 보기 <span class="sub">뜻 자막이 아니라, 들리는 소리 그대로 한글 발음 자막이에요</span></h2>
@@ -3323,7 +3323,6 @@ function zhWebAnalyze(text, opts){
     norm: words.join(' '), truncated: truncated
   };
 }
-
 
 /* ============ 웹 UI용 analyze 어댑터 ============ */
 var zhAnalyzeCache = {}, zhAnalyzeCacheKeys = [];
