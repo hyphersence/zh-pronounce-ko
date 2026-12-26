@@ -1,0 +1,32 @@
+{
+  "id": "./",
+  "name": "중국어 발음 한글 변환기",
+  "short_name": "소리대로 중어",
+  "description": "유튜브 중국어 영상을 한글 발음 자막으로 보며 따라 말하는 스피킹 쉐도잉!",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#e9eef9",
+  "theme_color": "#2451e6",
+  "icons": [
+    {
+      "src": "icon-192.png?v=2",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png?v=2",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png?v=2",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

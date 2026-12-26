@@ -4,8 +4,9 @@
   중국어 발음 한글 변환기 — 피클(Pickle) 구현 안내 (2026-12-23)
   ============================================================
   이 파일 하나로 끝나는 단일 HTML 앱입니다. 빌드·npm·모듈(import/export)이
-  없고, CSS와 JS가 전부 이 파일 안에 들어 있습니다. 별도 이미지 파일도
-  없습니다(추천 썸네일은 유튜브 공개 썸네일 주소를 씁니다).
+  없고, CSS와 JS가 전부 이 파일 안에 들어 있습니다. 이미지 파일은 홈 화면
+  추가용 아이콘(icon-192·icon-512·icon-maskable-512·apple-touch-icon)뿐입니다
+  (추천 썸네일은 유튜브 공개 썸네일 주소를 씁니다).
   피클에는 이 파일 전체를 그대로 붙여넣어 WebView(또는 HTML 화면)로
   띄우는 방식이 가장 빠르고, 아래 설정만 켜면 바로 동작합니다.
 
@@ -42,6 +43,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
+<link rel="manifest" href="manifest.json?v=2" />
+<meta name="theme-color" content="#2451e6" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="소리대로 중어" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2" />
 <title>중국어 발음 한글 변환기</title>
 <meta name="description" content="유튜브 중국어 영상을 한글 발음 자막으로 보며 따라 말하는 스피킹 쉐도잉!" />
 <link rel="canonical" href="https://hyphersence.github.io/zh-pronounce-ko/" />
@@ -201,7 +209,7 @@ textarea::placeholder{color:var(--muted);font-weight:500;font-size:17px}
   position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
   transform:translate(-50%,16px);background:var(--ink);color:var(--bg);
   padding:11px 20px;border-radius:999px;font-weight:700;font-size:14.5px;
-  opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:90;max-width:92vw;text-align:center;
+  opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:90;max-width:92vw;width:max-content;text-align:center;
 }
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .toast.multi{border-radius:18px;padding:12px 18px;line-height:1.45}
@@ -225,7 +233,7 @@ textarea::placeholder{color:var(--muted);font-weight:500;font-size:17px}
 .yt-card{margin-top:16px}
 .yt-desc{color:var(--muted);font-size:15px;margin:16px 0 14px;max-width:52em}
 .yt-desc b{color:var(--ink)}
-/* 되는 영상 추천: 영어 자막이 있는 것만 골라, 누르면 바로 불러온다 */
+/* 되는 영상 추천: 중국어 자막이 있는 것만 골라, 누르면 바로 불러온다 */
 .rec-box{margin:0 0 18px}
 .rec-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;margin-bottom:10px}
 .rec-head h3{font-size:17px;margin:0;font-weight:850}
@@ -500,20 +508,20 @@ textarea::placeholder{color:var(--muted);font-weight:500;font-size:17px}
   font-size:calc(clamp(19px,5.4cqw,72px) * var(--cap-scale,1));
   font-size:calc(clamp(18px,min(5.4cqw,16cqh),72px) * var(--cap-scale,1));
 }
-/* 영어는 큰 한글 바로 밑에 작게 */
+/* 중국어는 큰 한글 바로 밑에 작게 */
 .cap-overlay .en{
   color:#fff;font-weight:600;line-height:1.35;margin-top:2px;opacity:.94;
   font-size:calc(clamp(12px,2.2vw,28px) * var(--cap-scale,1));
   font-size:calc(clamp(12px,2.2cqw,28px) * var(--cap-scale,1));
   font-size:calc(clamp(11px,min(2.2cqw,6.5cqh),28px) * var(--cap-scale,1));
 }
-/* 힘을 빼서 말하는 말(중간 전치사·약한 조동사 등)은 작게 줄여 보여준다 */
+/* 힘을 뺀 경성(약화)은 작게 줄여 보여준다 */
 .weak-chunk{font-size:.6em;font-weight:700;opacity:.82;vertical-align:.12em;letter-spacing:-.02em}
 /* 자막 중간 의미 단위가 끊기는 곳의 슬래시: 여기서 끊어 읽는다 */
 .cap-slash{opacity:.5;font-weight:700;margin:0 .08em}
 .cap-overlay.hide,.cap-overlay .en.hide{display:none}
 /* 재생·멈춤·전체화면 버튼과 자막 선택 창은 전부 영상 밖에 둔다.
-   영상 안에는 큰 한글 자막과 그 밑 작은 영어만 남는다. */
+   영상 안에는 큰 한글 자막과 그 밑 작은 중국어만 남는다. */
 .player-bar{
   display:flex;gap:8px;align-items:stretch;margin-top:10px;
   position:relative;z-index:2;pointer-events:auto;
@@ -715,23 +723,6 @@ textarea::placeholder{color:var(--muted);font-weight:500;font-size:17px}
   .partner-sub{font-size:12px;line-height:1.4}
   .partner-disclosure{margin:8px 2px 0;font-size:11.5px;line-height:1.45}
 }
-
-/* ===== 중국어판 추가: 첫 화면 상단 컴팩트 제휴 배너 ===== */
-.partner-slot.partner-top{margin:0 0 14px; padding:10px 12px 9px; border:1.5px solid var(--line); border-radius:16px; background:var(--card); box-shadow:var(--shadow)}
-.partner-top .partner-grid{grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px}
-.partner-top .partner-card{padding:9px 11px 9px; border-radius:12px; gap:1px; box-shadow:none; border-width:1px}
-.partner-top .partner-tag{font-size:10.5px; padding:1px 8px; margin-bottom:2px; letter-spacing:0}
-.partner-top .partner-title{font-size:13px; line-height:1.3; letter-spacing:-.01em}
-.partner-top .partner-sub{font-size:11px; line-height:1.35}
-.partner-top .partner-disclosure{margin:5px 2px 0; font-size:11px; line-height:1.4}
-.partner-top .partner-disclosure + .partner-disclosure{margin-top:2px}
-@media(max-width:400px){
-  .partner-top{padding:8px 9px 8px}
-  .partner-top .partner-grid{gap:6px}
-  .partner-top .partner-card{padding:8px 9px}
-  .partner-top .partner-title{font-size:12px}
-  .partner-top .partner-sub{font-size:10.5px}
-}
 /* 언어 전환(영어·일본어·중국어): 제목 바로 위 슬림 버튼 줄 */
 .lang-switch{display:flex;gap:6px;margin:0 0 12px}
 .lang-switch a{
@@ -743,8 +734,9 @@ textarea::placeholder{color:var(--muted);font-weight:500;font-size:17px}
 }
 .lang-switch a[aria-current="page"]{background:#2451e6;border-color:#2451e6;color:#fff}
 .lang-switch a:not([aria-current="page"]):active{transform:translateY(1px)}
-/* 이 웹 공유하기: 언어 전환 바 아래 오른쪽 컴팩트 보조 버튼 */
-.top-util{display:flex;justify-content:flex-end;margin:8px 0 8px}
+/* 이 웹 공유하기·홈 화면에 추가: 언어 전환 바 아래 오른쪽 컴팩트 보조 버튼 */
+.top-util{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin:8px 0 8px}
+.top-util .share-btn[hidden]{display:none}
 .share-btn{
   display:inline-flex;align-items:center;justify-content:center;gap:5px;
   min-height:44px;padding:6px 14px;border-radius:999px;
@@ -843,20 +835,9 @@ html.pk-off .pk-zh-syl .pk-hz.pk-r::after, html.pk-off .pk-zh-syl .pk-hz.pk-l::a
 </head>
 <body>
 <main class="wrap">
-  <nav class="lang-switch" aria-label="언어 선택">
-    <a href="https://hyphersence.github.io/en-pronounce-ko/">영어</a>
-    <a href="https://hyphersence.github.io/ja-pronounce-ko/">일본어</a>
-    <a href="https://hyphersence.github.io/zh-pronounce-ko/" aria-current="page">중국어</a>
-  </nav>
-
-  <div class="top-util">
-    <button type="button" class="share-btn" id="shareBtn" aria-label="이 웹 공유하기">📤 공유하기</button>
-  </div>
-
-  <!-- 제휴 배너 슬롯(첫 화면 상단, 컴팩트): PARTNER_LINKS.cambly / .speakable / .italki 에 승인 https 주소를 넣으면 그 카드만 켜집니다.
+  <!-- 제휴 배너 슬롯(첫 화면 상단): PARTNER_LINKS.cambly / .speakable / .italki 에 승인 https 주소를 넣으면 그 카드만 켜집니다.
        지금은 스피커블·italki가 켜져 있고, 캠블리는 승인 대기 중이라 숨김 상태입니다. -->
-
-  <aside class="partner-slot partner-top" id="partnerSlot" aria-label="중국어 회화 제휴 추천" hidden>
+  <aside class="partner-slot" id="partnerSlot" aria-label="중국어 회화 제휴 추천" hidden>
     <div class="partner-grid">
       <a class="partner-card" id="partnerCambly" rel="sponsored noopener noreferrer" target="_blank" hidden>
         <span class="partner-tag">원어민 1:1 회화</span>
@@ -877,6 +858,17 @@ html.pk-off .pk-zh-syl .pk-hz.pk-r::after, html.pk-off .pk-zh-syl .pk-hz.pk-l::a
     <p class="partner-disclosure" id="partnerDiscSpeakable">이 게시물은 스피커블 파트너스 활동의 일환으로, 이에 따른 수수료를 제공받습니다.</p>
     <p class="partner-disclosure" id="partnerDiscItalki" hidden>italki 링크는 어필리에이트 링크로, 첫 구매 시 수수료가 지급될 수 있습니다.</p>
   </aside>
+
+  <nav class="lang-switch" aria-label="언어 선택">
+    <a href="https://hyphersence.github.io/en-pronounce-ko/">영어</a>
+    <a href="https://hyphersence.github.io/ja-pronounce-ko/">일본어</a>
+    <a href="https://hyphersence.github.io/zh-pronounce-ko/" aria-current="page">중국어</a>
+  </nav>
+
+  <div class="top-util">
+    <button type="button" class="share-btn" id="pwaInstallBtn" aria-label="홈 화면에 추가">📲 홈 화면에 추가</button>
+    <button type="button" class="share-btn" id="shareBtn" aria-label="이 웹 공유하기">📤 공유하기</button>
+  </div>
 
   <div class="lead">
     <div class="shadow-badge">🎙️ 듣고 바로 따라 말하는 스피킹 쉐도잉</div>
@@ -3460,7 +3452,7 @@ function render(){
   var text = input.value.trim();
   if(!text){
     current = null;
-    resultEl.innerHTML = '<p class="empty">중국어 문장을 쓰거나 말하면 여기에 한글 발음과 뜻이 나와요.<br>예: <b>How are you?</b> → 하와르유 — 어떻게 지내세요?<br>예: <b>Answer my question is</b> → 앤설 마 퀘스션이스</p>';
+    resultEl.innerHTML = '<p class="empty">중국어 문장을 쓰거나 말하면 여기에 한글 발음과 뜻이 나와요.<br>예: <b>你好！</b> → 니하오 — 안녕하세요!<br>예: <b>今天天气很好。</b> → 진톈 톈치 헌하오 — 오늘 날씨가 정말 좋네요.</p>';
     return;
   }
   var a = analyze(text);
@@ -3472,11 +3464,11 @@ function render(){
   var html = "";
   html += '<div class="connected"><div class="label">말하는 그대로예요</div>'
     + '<div class="big">'+chunkHtml(a.connected, a.connectedWeak, a.connectedWeakSegs, a.connectedPkHtml)+'</div>'
-    + '<div class="hint">단어별로 붙여 적었고, 이어지는 말은 붙여서 보여줘요. 힘을 빼서 말하는 말(중간 전치사 to·of·by, 약한 조동사 can·could 등)은 작게 줄여 보여줘요.</div></div>';
+    + '<div class="hint">단어별로 붙여 적었고, 이어지는 말은 붙여서 보여줘요. 힘을 뺀 경성은 작게 줄여 보여줘요.</div></div>';
   html += '<div class="meaning"><div class="label">뜻</div><div class="big">'+esc(a.translation.text)+'</div>'
     + (a.translation.exact ? "" : '<div class="gloss">문장 전체 번역 대신 단어 뜻을 순서대로 풀어 놓은 거예요.</div>')
     + '</div>';
-  html += '<div class="section-title">단어별로 보면 <span class="sub">단어를 누르면 발음이 들려요 · 빨간 줄은 묵음</span></div>';
+  html += '<div class="section-title">단어별로 보면 <span class="sub">단어를 누르면 발음이 들려요</span></div>';
   if(a.truncated)
     html += '<p class="legend">글이 길어서 처음 240단어까지만 변환했어요. 긴 자막은 아래 자막 칸에 넣어 주세요.</p>';
   html += '<div class="words">';
@@ -3542,12 +3534,10 @@ if(input) input.addEventListener("input", function(){
 
 /* 예시 문장 */
 var EXAMPLES = [
-  "How are you?", "What do you want?", "Nice to meet you.", "Can I have some water, please?",
-  "I want to go home.", "Did you eat?", "Turn it off.", "How much is it?",
-  "I don't know.", "Where is the bathroom?", "I love you.", "Wait a minute.",
-  "Brought to you by Stanford University.", "I have a question for you.",
-  "Look at it and tell me.", "You should rest at home.",
-  "knife", "Wednesday", "listen", "psychology"
+  "你好！", "谢谢", "对不起", "没关系", "多少钱？", "你叫什么名字？",
+  "今天天气很好。", "你吃饭了吗？", "我爱你", "我不知道。", "请等一下。", "欢迎光临！",
+  "加油！", "生日快乐！", "这是什么？", "我想去中国。", "我明白。", "慢慢来。",
+  "再见！", "新年快乐！"
 ];
 var exBox = document.getElementById("examples");
 if(exBox){
@@ -3567,15 +3557,15 @@ if(exBox){
 /* ============ 원어민 음성 듣기 (TTS) ============
    기기의 첫 번째 중국어 음성은 로봇 같은 기본 음성인 경우가 많아서,
    자연스러운 음성(Google·Natural·Premium 등)을 점수 매겨 자동으로 고르고,
-   억양(미국/영국/호주)·목소리·속도를 직접 바꿀 수 있게 한다. */
+   억양(zh-CN 등)·목소리·속도를 직접 바꿀 수 있게 한다. */
 var voices = [];
 var voiceState = { accent:"zh-CN", voiceKey:"", rate:1, speaking:false, queueId:0 };
 var voiceSelect = document.getElementById("voiceSelect");
 var voiceNote = document.getElementById("voiceNote");
 var speakBtn = document.getElementById("speakBtn");
-var GOOD_VOICES = ["aria","jenny","emma","brian","guy","christopher","eric","michelle","ana",
-  "ava","allison","samantha","zoe","evan","tom","karen","moira","daniel","kate","serena",
-  "stephanie","catherine","joanna","matthew","salli","kendra","kimberly","joey","ivy","justin"];
+var GOOD_VOICES = ["tingting","ting-ting","meijia","mei-jia","sinji","sin-ji","yating","ya-ting",
+  "xiaoxiao","xiaoyi","yunxi","yunyang","xiaohan","xiaomeng","yaoyao","zhiwei",
+  "huihui","kangkang","lili","shanshan","tracy","danny"];
 var BAD_VOICES = ["espeak","compact","fred","albert","bad news","bells","boing","bubbles",
   "cellos","deranged","good news","hysterical","pipe organ","trinoids","whisper","zarvox",
   "junior","kathy","princess","ralph","superstar","wobble","eddy","flo","grandma","grandpa",
@@ -3597,7 +3587,6 @@ function voiceScore(v, accent){
   if(name.indexOf("online") >= 0) score += 30;
   GOOD_VOICES.forEach(function(g){ if(name.indexOf(g) >= 0) score += 25; });
   BAD_VOICES.forEach(function(b){ if(name.indexOf(b) >= 0) score -= 90; });
-  if(name.indexOf("david") >= 0 || name.indexOf("zira") >= 0 || name.indexOf("hazel") >= 0) score -= 25;
   if(name.indexOf("desktop") >= 0) score -= 30;
   if(v.default) score += 5;
   return score;
@@ -3616,7 +3605,7 @@ function currentVoice(){
   return list[0] || null;
 }
 function cleanVoiceName(v){
-  return v.name.replace(/^Microsoft\s+/i,"").replace(/\s*-\s*English.*$/i,"")
+  return v.name.replace(/^Microsoft\s+/i,"").replace(/\s*-\s*(English|Chinese).*$/i,"")
     .replace(/\s*\((Natural|Online)[^)]*\)/gi,"").trim();
 }
 var lastVoiceSignature = "";
@@ -3660,18 +3649,18 @@ document.querySelectorAll("[data-accent]").forEach(function(btn){
       b.setAttribute("aria-pressed", b === btn ? "true" : "false");
     });
     populateVoices(false);
-    speak("Hi! Nice to meet you. How are you doing today?");
+    speak("你好！很高兴认识你。");
   });
 });
 if(voiceSelect) voiceSelect.addEventListener("change", function(){
   voiceState.voiceKey = voiceSelect.value;
   var v = currentVoice();
   if(v && voiceNote) voiceNote.textContent = "지금 목소리: " + cleanVoiceName(v) + " (" + (v.lang || "").replace(/_/g,"-") + ")";
-  speak("Hi! Nice to meet you.");
+  speak("你好！很高兴认识你。");
 });
 var voicePreviewBtnEl = document.getElementById("voicePreviewBtn");
 if(voicePreviewBtnEl) voicePreviewBtnEl.addEventListener("click", function(){
-  speak("Hi! Nice to meet you. How are you doing today?");
+  speak("你好！很高兴认识你。");
 });
 var speedRange = document.getElementById("speedRange");
 var speedVal = document.getElementById("speedVal");
@@ -3681,18 +3670,14 @@ if(speedRange && speedVal) speedRange.addEventListener("input", function(){
     : voiceState.rate > 1.05 ? "빠르게 " + voiceState.rate.toFixed(2) + "배"
     : "원어민 속도";
 });
-/* 읽어 줄 문장을 원어민 억양이 살도록 다듬는다: 약어 풀기, 물음표 붙이기 등 */
+/* 읽어 줄 문장을 다듬는다: 문장부호·빈칸 정리, 물음표 보충 */
 function normalizeForSpeech(text){
-  var t = " " + text.replace(/[’]/g,"'").replace(/\s+/g," ").trim() + " ";
-  t = t.replace(/&/g," and ").replace(/\s*\/\s*/g,", ");
-  t = t.replace(/\bMr\./g,"Mister").replace(/\bMrs\./g,"Misses").replace(/\bMs\./g,"Miz")
-       .replace(/\bDr\./g,"Doctor").replace(/\bProf\./g,"Professor")
-       .replace(/\bvs\./g,"versus").replace(/\be\.g\./g,"for example")
-       .replace(/\bi\.e\./g,"that is").replace(/\betc\./g,"etcetera");
-  t = t.replace(/[()[\]{}"]/g,", ").replace(/[^A-Za-z0-9' .,!?-]/g," ")
-       .replace(/\s*,\s*,+/g,", ").replace(/\s+/g," ").trim();
-  if(t && !/[.!?]$/.test(t) && t.split(" ").length > 1){
-    t += /^(what|where|when|why|who|whom|whose|which|how|do|does|did|can|could|will|would|are|is|am|have|has|should|may)\b/i.test(t) ? "?" : ".";
+  var t = " " + String(text || "").replace(/\s+/g, " ").trim() + " ";
+  t = t.replace(/\s*\/\s*/g, "，").replace(/[()[\]{}"]/g, " ");
+  t = t.replace(/[^\u3400-\u9FFF\uF900-\uFAFFA-Za-z0-9' .,!?~，。！？、；：…-]/g, " ");
+  t = t.replace(/\s*,\s*,+/g, "，").replace(/\s+/g, " ").trim();
+  if(t && !/[.!?。！？]$/.test(t) && t.length > 1){
+    t += /(吗|呢|什么|谁|哪|怎么|为什么|几|多少|是不是|有没有)/.test(t) ? "？" : "。";
   }
   return t;
 }
@@ -4917,11 +4902,13 @@ function setDownloadButtons(enabled){
 }
 dlTxtBtn.addEventListener("click", function(){
   if(dlTxtBtn.disabled || !ytState.captions.length) return;
+  try{ pkTrack("ev/zh/download/txt", "저장 · 스크립트 .txt"); }catch(e){}
   downloadScriptFile(scriptFileBase() + ".txt", buildScriptTxt(), "text/plain;charset=utf-8");
   toast("스크립트 파일을 저장했어요 (.txt)");
 });
 dlSrtBtn.addEventListener("click", function(){
   if(dlSrtBtn.disabled || !ytState.captions.length) return;
+  try{ pkTrack("ev/zh/download/srt", "저장 · 자막 .srt"); }catch(e){}
   downloadScriptFile(scriptFileBase() + ".srt", buildScriptSrt(), "application/x-subrip;charset=utf-8");
   toast("자막 파일을 저장했어요 (.srt)");
 });
@@ -5646,6 +5633,7 @@ function loadYouTube(urlText){
     if(isOttLink(urlText)) document.getElementById("pasteText").focus();
     return;
   }
+  try{ pkTrack("ev/zh/convert/youtube", "변환 · 유튜브"); }catch(e){}
   cancelYouTubeLoad();
   /* 영상을 보기 시작하면 추천 확인은 멈춘다. 길들이 서로 겹쳐
      막히는 일을 줄이고, 이미 확인된 추천은 그대로 남는다. */
@@ -6589,7 +6577,9 @@ function loadPastedCaptions(text, sourceLabel){
   ytStage.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 document.getElementById("pasteBtn").addEventListener("click", function(){
-  loadPastedCaptions(document.getElementById("pasteText").value, "붙여넣은 자막");
+  var pasted = document.getElementById("pasteText").value;
+  if(pasted && pasted.trim()){ try{ pkTrack("ev/zh/convert/paste", "변환 · 붙여넣은 자막"); }catch(e){} }
+  loadPastedCaptions(pasted, "붙여넣은 자막");
 });
 document.getElementById("subFile").addEventListener("change", function(ev){
   var file = ev.target.files && ev.target.files[0];
@@ -6604,6 +6594,7 @@ document.getElementById("subFile").addEventListener("change", function(ev){
   reader.onload = function(){
     var text = String(reader.result || "");
     document.getElementById("pasteText").value = text.slice(0, 2000000);
+    try{ pkTrack("ev/zh/convert/file", "변환 · 자막 파일"); }catch(e){}
     loadPastedCaptions(text, file.name);
   };
   reader.onerror = function(){
@@ -6638,6 +6629,20 @@ function applyPartnerSlot(){
   if(disc) disc.hidden = shown === 0 || !active.speakable;
   var discItalki = document.getElementById("partnerDiscItalki");
   if(discItalki) discItalki.hidden = shown === 0 || !active.italki;
+  /* 제휴 배너 클릭: 배너별로 따로 센다(ev/zh/aff/이름). 방문자 화면에는 안 보인다. */
+  var affTrack = {
+    cambly: ["ev/zh/aff/cambly", "제휴 · 캠블리"],
+    speakable: ["ev/zh/aff/speakable", "제휴 · 스피커블"],
+    italki: ["ev/zh/aff/italki", "제휴 · italki"]
+  };
+  Object.keys(map).forEach(function(key){
+    var el = document.getElementById(map[key]);
+    if(!el || el.getAttribute("data-pk-aff") === "1") return;
+    el.setAttribute("data-pk-aff", "1");
+    el.addEventListener("click", function(){
+      try{ pkTrack(affTrack[key][0], affTrack[key][1]); }catch(e){}
+    });
+  });
 }
 applyPartnerSlot();
 updatePlayBtn();
@@ -6674,7 +6679,7 @@ if(input && resultEl) render();
     return ok;
   }
   function copyAndNotify(){
-    function done(){ toast(SHARE_COPIED_MSG, 2500, true); }
+    function done(){ try{ pkTrack("ev/zh/copy", "복사 · 공유 링크"); }catch(e){} toast(SHARE_COPIED_MSG, 2500, true); }
     function fail(){ toast("주소창의 링크를 복사해 공유해 주세요."); }
     if(navigator.clipboard && navigator.clipboard.writeText){
       navigator.clipboard.writeText(SHARE_DATA.url).then(done, function(){
@@ -6687,6 +6692,7 @@ if(input && resultEl) render();
     }
   }
   shareBtn.addEventListener("click", function(){
+    try{ pkTrack("ev/zh/share", "공유하기"); }catch(e){}
     if(navigator.share){
       try{
         var p = navigator.share(SHARE_DATA);
@@ -6733,6 +6739,7 @@ if(input && resultEl) render();
   }catch(e){}
 })();
 var shouldSkipVisit = navigator.webdriver === true || (function(){ try{ return localStorage.getItem("pk_ignore_visit") === "1"; }catch(e){ return false; } })() || location.protocol === "file:" || location.hostname === "localhost" || location.hostname === "127.0.0.1";
+window.PK_IGNORE_VISIT = shouldSkipVisit;
 if(shouldSkipVisit){
   window.goatcounter = { no_onload: true };
 }else{
@@ -6742,6 +6749,21 @@ if(shouldSkipVisit){
   gcCount.src = "https://gc.zgo.at/count.js";
   document.head.appendChild(gcCount);
 }
+</script>
+<script>
+/* ===== 클릭 이벤트 추적 (GoatCounter 익명 버튼 카운트) =====
+   버튼 이름(ev/zh/...)만 비공개 GoatCounter 대시보드에 쌓인다. 방문자 화면·배지에는 나오지 않는다.
+   · ?me=1 제외(PK_IGNORE_VISIT=1)면 보내지 않는다.
+   · GoatCounter가 차단·미로드면 조용히 무시(오류 없음).
+   · 중국어 문장·자막 원문, 입력값은 어디에도 보내지 않는다(경로·제목만). */
+window.pkTrack = function(path, title){
+  try{
+    if(window.PK_IGNORE_VISIT) return;
+    var gc = window.goatcounter;
+    if(!gc || typeof gc.count !== "function") return;
+    gc.count({ path: String(path), title: String(title || path), event: true });
+  }catch(e){}
+};
 </script>
 <script>
 /* 방문자 수 배지: 실시간 일별·누적 카운터(Abacus) → 실패하면 GoatCounter 공개 카운터로 대체 표시. 둘 다 실패하면 조용히 숨김 */
@@ -6811,6 +6833,52 @@ if(shouldSkipVisit){
     ]).then(function(res){
       show(res[0] && res[0].count, res[1] && res[1].count);
     }).catch(function(){});
+  });
+})();
+</script>
+<script>
+/* ===== 홈 화면에 추가 (PWA 설치) =====
+   Android Chrome: beforeinstallprompt를 잡아 두었다가 버튼을 누를 때 네이티브 설치 창을 띄운다.
+   iOS Safari 등 미지원: 1줄 토스트(공유 버튼 → 홈 화면에 추가)만 띄운다.
+   이미 홈 화면에서 실행 중(standalone)이면 버튼을 숨긴다. */
+(function(){
+  var btn = document.getElementById("pwaInstallBtn");
+  if(!btn) return;
+  var deferred = null;
+  function isStandalone(){
+    try{
+      if(window.navigator.standalone === true) return true;
+      if(window.matchMedia && (window.matchMedia("(display-mode: standalone)").matches || window.matchMedia("(display-mode: minimal-ui)").matches)) return true;
+    }catch(e){}
+    return false;
+  }
+  if(isStandalone()) btn.hidden = true;
+  window.addEventListener("beforeinstallprompt", function(ev){
+    try{ ev.preventDefault(); }catch(e){}
+    deferred = ev;
+    btn.hidden = false;
+  });
+  window.addEventListener("appinstalled", function(){
+    deferred = null;
+    btn.hidden = true;
+    try{ pkTrack("ev/zh/pwa-installed", "홈 화면에 추가 완료"); }catch(e){}
+    try{ toast("홈 화면에 추가했어요"); }catch(e){}
+  });
+  btn.addEventListener("click", function(){
+    try{ pkTrack("ev/zh/pwa-install", "홈 화면에 추가"); }catch(e){}
+    if(deferred){
+      try{
+        var p = deferred.prompt();
+        deferred = null;
+        if(p && p.then) p.then(function(){}, function(){});
+      }catch(e){ deferred = null; }
+      return;
+    }
+    var ua = navigator.userAgent || "";
+    var isIOS = /iPad|iPhone|iPod/.test(ua) || (ua.indexOf("Macintosh") >= 0 && navigator.maxTouchPoints > 1);
+    if(isIOS) toast("공유 버튼 → 홈 화면에 추가", 3200);
+    else if(/Android/i.test(ua)) toast("크롬 ⋮ 메뉴 → 홈 화면에 추가", 3200);
+    else toast("브라우저 메뉴 → 홈 화면에 추가", 3200);
   });
 })();
 </script>
