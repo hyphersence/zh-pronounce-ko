@@ -66,7 +66,7 @@
   --bg:#e9eef9; --bg2:#dfe8fb; --card:#ffffff; --card2:#f4f7ff;
   --ink:#101a33; --muted:#5b6b8c; --line:#d7e0f2;
   --blue:#2451e6; --blue-ink:#ffffff; --coral:#ff5636; --mint:#078a68;
-  --mint-bg:#e2f5ee; --amber-bg:#fff3d9; --amber-ink:#7a5200;
+  --mint-bg:#e2f5ee; --amber-bg:#fff3d9; --amber-ink:#7a5200; --amber-line:#eec357;
   --coral-bg:#ffe9e3; --coral-ink:#9c2b12;
   --chip:#eef2fd; --shadow:0 18px 44px rgba(24,44,110,.14);
   --radius:22px;
@@ -76,7 +76,7 @@
     --bg:#0a0f22; --bg2:#0e1734; --card:#151d38; --card2:#1a2447;
     --ink:#eef2ff; --muted:#a5b3d6; --line:#2a3866;
     --blue:#6f8fff; --blue-ink:#0a1230; --coral:#ff7a5c; --mint:#3fd3a8;
-    --mint-bg:#12362c; --amber-bg:#3a2f10; --amber-ink:#ffd98a;
+    --mint-bg:#12362c; --amber-bg:#3a2f10; --amber-ink:#ffd98a; --amber-line:#6b5320;
     --coral-bg:#3d1a10; --coral-ink:#ffb59f;
     --chip:#1e2a52; --shadow:0 18px 44px rgba(0,0,0,.45);
   }
@@ -706,6 +706,41 @@ textarea::placeholder{color:var(--muted);font-weight:500;font-size:17px}
 .partner-title .arrow{color:var(--blue);margin-left:2px}
 .partner-sub{font-size:13.5px;color:var(--muted);line-height:1.5;word-break:keep-all}
 .partner-disclosure{margin:10px 4px 0;font-size:12px;color:var(--muted);line-height:1.5}
+/* ===== 1초 체험 버튼: 유튜브 입력 바로 아래, 누르면 인기 문장을 바로 변환 ===== */
+.demo-row{margin:10px 0 0}
+.demo-btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;width:100%;
+  min-height:52px;padding:10px 14px;border-radius:14px;
+  border:1.5px solid var(--amber-line);background:var(--amber-bg);color:var(--amber-ink);
+  font-weight:850;font-size:16px;line-height:1.25;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  transition:border-color .15s ease,transform .15s ease;
+}
+.demo-btn:hover{border-color:var(--amber-ink)}
+.demo-btn:active{transform:translateY(1px)}
+.demo-btn:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.demo-btn .demo-play{font-size:13px;line-height:1;color:var(--coral)}
+.demo-btn .demo-sub{font-size:13px;font-weight:700;opacity:.82;white-space:nowrap}
+/* 1초 체험 결과는 시간이 없는 문장 목록이라 왼쪽 시각 칸을 숨긴다 */
+.cap-list.demo-mode .cap-time{display:none}
+/* ===== 결과 바로 아래 맥락형 1줄 제휴 제안 ===== */
+.inline-aff{margin-top:12px;padding:12px 14px;border:1.5px solid var(--line);border-radius:16px;background:var(--card2)}
+.inline-aff[hidden]{display:none}
+.inline-aff-lead{margin:0 0 9px;font-size:14.5px;font-weight:850;line-height:1.35;word-break:keep-all}
+.inline-aff-links{display:flex;flex-wrap:wrap;gap:8px}
+.inline-aff-link{
+  flex:1 1 0;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  min-height:44px;padding:8px 12px;border-radius:999px;border:1.5px solid var(--line);
+  background:var(--card);color:var(--ink);font-size:14px;font-weight:800;line-height:1.2;
+  text-decoration:none;white-space:nowrap;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+}
+.inline-aff-link[hidden]{display:none}
+.inline-aff-link:hover{border-color:var(--blue);color:var(--blue)}
+.inline-aff-link:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.inline-aff-link .arrow{color:var(--blue)}
+.inline-aff-disc{margin:7px 2px 0;font-size:11.5px;line-height:1.4;color:var(--muted)}
+.inline-aff-disc[hidden]{display:none}
 @media(max-width:480px){
   .card{padding:16px}
   .pbtn{font-size:15.5px}
@@ -889,6 +924,14 @@ html.pk-off .pk-zh-syl .pk-hz.pk-r::after, html.pk-off .pk-zh-syl .pk-hz.pk-l::a
       <button class="btn primary" id="ytLoadBtn" type="submit">한글 발음 자막으로 불러오기</button>
       <button class="btn" id="ytExampleBtn" type="button">예시 영상으로 해보기</button>
     </form>
+    <!-- 1초 체험: 유튜브 링크·붙여넣기 없이 인기 중국어 회화 문장 4줄을 바로 한글 발음으로 바꿔 보여준다 -->
+    <div class="demo-row">
+      <button type="button" class="demo-btn" id="demoTryBtn" aria-label="1초 체험 — 인기 중국어 회화 바로 보기">
+        <span class="demo-play" aria-hidden="true">▶</span>
+        <span class="demo-main">1초 체험</span>
+        <span class="demo-sub">(중국어 회화 바로 보기)</span>
+      </button>
+    </div>
     <div class="yt-verdict" id="ytVerdict" role="status" aria-live="polite">
       <span class="mark" id="ytVerdictMark" aria-hidden="true">?</span>
       <span>
@@ -978,6 +1021,15 @@ html.pk-off .pk-zh-syl .pk-hz.pk-r::after, html.pk-off .pk-zh-syl .pk-hz.pk-l::a
         <button type="button" class="btn" id="dlSrtBtn" disabled>⬇ 자막 저장 (.srt)</button>
       </div>
       <div class="cap-list hide-mean" id="capList" aria-label="한글 발음 자막 목록"></div>
+      <!-- 결과 바로 아래 맥락형 제휴 제안: 변환이 끝나 결과가 떴을 때만 보인다 (상단 배너와 다른 이벤트로 센다) -->
+      <div class="inline-aff" id="inlineAff" aria-label="방금 바꾼 문장으로 말해 보기" hidden>
+        <p class="inline-aff-lead">방금 바꾼 이 문장, 직접 말해 보기 →</p>
+        <div class="inline-aff-links">
+          <a class="inline-aff-link" id="inlineAffSpeakable" rel="sponsored noopener noreferrer" target="_blank" hidden>스피커블 AI <span class="arrow" aria-hidden="true">→</span></a>
+          <a class="inline-aff-link" id="inlineAffItalki" rel="sponsored noopener noreferrer" target="_blank" hidden>italki 1:1 <span class="arrow" aria-hidden="true">→</span></a>
+        </div>
+        <p class="inline-aff-disc" id="inlineAffDisc" hidden>제휴 링크</p>
+      </div>
       <p class="yt-note">영상 안에는 <b>큰 한글 자막</b>과 그 <b>밑에 작은 중국어</b>가 나와요. 중국어는 ‘중국어 작게 · 한글 밑’ 버튼으로 켜고 끌 수 있어요.
       <b>자막 크기</b>는 조절 창에서 기종(작은 폰·큰 폰·폴드/태블릿·TV 등)을 고르거나 A−/A+와 슬라이더로 50~200%까지 바꿀 수 있어요.
       자동 맞춤이면 영상 너비와 높이에 맞춰 커지고 작아져서, 목록 자막도 같이 커져요.
@@ -4931,6 +4983,7 @@ function renderCaptions(segments, title, author, onProgress, onDone){
     + ' <span class="author">· 자막 ' + ytState.captions.length + "줄</span>";
   document.getElementById("playerWrap").style.display = ytState.videoId ? "" : "none";
   capList.innerHTML = "";
+  setInlineAffVisible(false);
   ytState.capLineEls = [];
   ytState.meanToken++;
   ytStage.classList.add("show");
@@ -4986,6 +5039,7 @@ function renderCaptions(segments, title, author, onProgress, onDone){
     if(ytState.showMeaning) fillMeanings();
     updateOverlay(ytState.activeIdx);
     setDownloadButtons(true);
+    setInlineAffVisible(true);
     if(onDone) onDone();
   }
   processChunk();
@@ -5660,6 +5714,8 @@ function loadYouTube(urlText){
   ytStage.classList.add("show");
   document.getElementById("playerWrap").style.display = "";
   capList.innerHTML = "";
+  capList.classList.remove("demo-mode");
+  setInlineAffVisible(false);
   ytState.capLineEls = [];
   ytState.captions = [];
   setDownloadButtons(false);
@@ -6535,8 +6591,9 @@ window.addEventListener("resize", function(){
   }, 220);
 });
 applyCapSize(100, 100, "auto", true);
-/* 자막 붙여넣기 / 파일 올리기 (OTT용) */
-function loadPastedCaptions(text, sourceLabel){
+/* 자막 붙여넣기 / 파일 올리기 (OTT용)
+   opts(선택): { demo:true } = 1초 체험(시간 칸 숨김) · { scrollToResult:true } = 변환이 끝나면 결과 목록으로 바로 스크롤 */
+function loadPastedCaptions(text, sourceLabel, opts){
   var segs = parseSubtitleText(text);
   if(!segs.length){
     setYtStatus("변환할 중국어 자막을 찾지 못했어요. 중국어 문장을 한 줄에 하나씩 붙여넣어 보세요.", "err");
@@ -6549,6 +6606,7 @@ function loadPastedCaptions(text, sourceLabel){
   ytState.playing = false;
   ytState.intendedPlaying = false;
   ytStage.classList.add("show");
+  capList.classList.toggle("demo-mode", !!(opts && opts.demo));
   setPreparing("한글 발음 자막으로 바꾸고 있어요. 기다려 주세요",
     "자막 " + segs.length + "줄을 바꾸는 중이에요. 다 끝나면 준비 완료라고 알려드려요.",
     0, segs.length);
@@ -6573,9 +6631,36 @@ function loadPastedCaptions(text, sourceLabel){
             : " 시간 정보가 없는 자막이라 목록으로만 보여줘요.");
       setReady(msg);
       toast("준비 완료!");
+      if(opts && opts.scrollToResult) scrollToDemoResult();
     });
-  ytStage.scrollIntoView({ behavior: "smooth", block: "start" });
+  if(!(opts && opts.scrollToResult))
+    ytStage.scrollIntoView({ behavior: "smooth", block: "start" });
 }
+function scrollToDemoResult(){
+  /* 1초 체험: 변환이 끝나자마자 결과 목록(+결과 아래 제휴 제안)이 화면에 바로 보이게 한다 */
+  try{
+    var el = document.getElementById("capList");
+    if(!el) return;
+    var y = el.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop || 0) - 10;
+    window.scrollTo(0, Math.max(0, Math.round(y)));
+  }catch(e){}
+}
+/* 1초 체험: 인기 중국어 회화 문장 4줄을 붙여넣기 변환 파이프라인에 그대로 넣는다
+   (변환 결과를 직접 검수해 3성 변화·경성·권설음이 제대로 나오는 문장만 골랐다) */
+var DEMO_SENTENCES = [
+  "你好！很高兴认识你。",
+  "这个多少钱？",
+  "不好意思，请问洗手间在哪儿？",
+  "谢谢，祝你今天愉快！"
+];
+(function(){
+  var demoBtn = document.getElementById("demoTryBtn");
+  if(!demoBtn) return;
+  demoBtn.addEventListener("click", function(){
+    try{ pkTrack("ev/zh/demo/try", "1초 체험 버튼"); }catch(e){}
+    loadPastedCaptions(DEMO_SENTENCES.join("\n"), "1초 체험 · 중국어 회화 단골 문장", { demo: true, scrollToResult: true });
+  });
+})();
 document.getElementById("pasteBtn").addEventListener("click", function(){
   var pasted = document.getElementById("pasteText").value;
   if(pasted && pasted.trim()){ try{ pkTrack("ev/zh/convert/paste", "변환 · 붙여넣은 자막"); }catch(e){} }
@@ -6602,6 +6687,17 @@ document.getElementById("subFile").addEventListener("change", function(ev){
   };
   reader.readAsText(file);
 });
+/* 결과 아래 1줄 제휴 제안: 주소가 승인돼 링크가 켜져 있을 때만 보인다 */
+function inlineAffReady(){
+  var s = document.getElementById("inlineAffSpeakable");
+  var i = document.getElementById("inlineAffItalki");
+  return !!((s && !s.hidden) || (i && !i.hidden));
+}
+function setInlineAffVisible(on){
+  var box = document.getElementById("inlineAff");
+  if(!box) return;
+  box.hidden = !on || !inlineAffReady();
+}
 /* 제휴 배너 슬롯: 주소가 있는 카드만 켜고, 하나도 없으면 통째로 숨겨요 */
 function applyPartnerSlot(){
   var slot = document.getElementById("partnerSlot");
@@ -6643,6 +6739,38 @@ function applyPartnerSlot(){
       try{ pkTrack(affTrack[key][0], affTrack[key][1]); }catch(e){}
     });
   });
+  /* 결과 아래 1줄 제휴 제안: 상단 배너와 같은 승인 주소를 쓰고, 클릭은 따로 센다(ev/zh/aff/*-inline) */
+  var inlineMap = { speakable: "inlineAffSpeakable", italki: "inlineAffItalki" };
+  var inlineShown = 0;
+  Object.keys(inlineMap).forEach(function(key){
+    var el = document.getElementById(inlineMap[key]);
+    if(!el) return;
+    var url = String((typeof PARTNER_LINKS !== "undefined" && PARTNER_LINKS[key]) || "").trim();
+    if(/^https:\/\/[^\s]+$/i.test(url)){
+      el.href = url;
+      el.hidden = false;
+      inlineShown++;
+    } else {
+      el.removeAttribute("href");
+      el.hidden = true;
+    }
+  });
+  var inlineDisc = document.getElementById("inlineAffDisc");
+  if(inlineDisc) inlineDisc.hidden = inlineShown === 0;
+  var inlineTrack = {
+    speakable: ["ev/zh/aff/speakable-inline", "제휴(결과하단) · 스피커블"],
+    italki: ["ev/zh/aff/italki-inline", "제휴(결과하단) · italki"]
+  };
+  Object.keys(inlineMap).forEach(function(key){
+    var el = document.getElementById(inlineMap[key]);
+    if(!el || el.getAttribute("data-pk-aff-inline") === "1") return;
+    el.setAttribute("data-pk-aff-inline", "1");
+    el.addEventListener("click", function(){
+      try{ pkTrack(inlineTrack[key][0], inlineTrack[key][1]); }catch(e){}
+    });
+  });
+  var inlineBox = document.getElementById("inlineAff");
+  if(inlineBox && inlineShown === 0) inlineBox.hidden = true;
 }
 applyPartnerSlot();
 updatePlayBtn();
