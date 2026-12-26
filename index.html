@@ -40,6 +40,9 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8" />
+<meta name="referrer" content="strict-origin-when-cross-origin" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://gc.zgo.at https://www.youtube.com https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://i.ytimg.com https://*.ytimg.com https://hyphersence.goatcounter.com https://gc.zgo.at; frame-src https://www.youtube.com https://www.youtube-nocookie.com; connect-src 'self' https://hyphersence.goatcounter.com https://gc.zgo.at https://abacus.jasoncameron.dev https://www.youtube.com https://www.youtube-nocookie.com https://yt.chocolatemoo53.com https://inv.nadeko.net https://youtubetextconverter.com https://translate.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'none'" />
+<meta http-equiv="X-Content-Type-Options" content="nosniff" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
@@ -6479,12 +6482,9 @@ function showCapSizePreview(){
   /* 지금 자막이 안 떠 있으면 샘플 자막으로 크기를 바로 보여준다 */
   if(ytState.activeIdx >= 0 && ytState.showOverlay) return;
   overlayKo.innerHTML =
-    '<span class="chunk">브로트</span> <span class="cap-slash" aria-hidden="true">/</span> ' +
-    '<span class="chunk"><span class="weak-chunk">터</span></span> ' +
-    '<span class="chunk">유</span> <span class="cap-slash" aria-hidden="true">/</span> ' +
-    '<span class="chunk"><span class="weak-chunk">바</span></span> ' +
-    '<span class="chunk">스탠퍼드</span> <span class="chunk">유니벌시리</span>';
-  overlayEn.textContent = "brought to you by Stanford University";
+    '<span class="chunk">시에시에</span> <span class="cap-slash" aria-hidden="true">/</span> ' +
+    '<span class="chunk">헌가오싱런스니</span>';
+  overlayEn.textContent = "谢谢！很高兴认识你。";
   overlayEn.classList.toggle("hide", !ytState.showEnglish);
   capOverlay.classList.remove("long");
   capOverlay.classList.remove("hide");
